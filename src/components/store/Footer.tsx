@@ -24,13 +24,13 @@ export function Footer() {
               {settings.storeName}
             </h2>
             <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#6C645B]">
-              {settings.tagline} — تركيبات طبيعية مغربية نقية للعناية بالبشرة والشعر والجسم، مع
-              الشحن المجاني 100% لجميع مدن المملكة والدفع عند الاستلام.
+              {settings.tagline} — تركيبات طبيعية مغربية نقية للعناية بالبشرة والشعر والجسم، مصاغة
+              بعناية فائقة لتمنحك تجربة جمال متكاملة.
             </p>
             <div className="mt-5 flex flex-wrap gap-3 text-[11px] font-semibold text-[#1E1C1A]">
               <span className="inline-flex items-center gap-1.5 border border-[#D8C7AE] bg-white px-3 py-1.5">
                 <Truck className="h-3.5 w-3.5 text-[#8B6E43]" />
-                شحن مجاني 100%
+                توصيل لجميع مدن المغرب
               </span>
               <span className="inline-flex items-center gap-1.5 border border-[#D8C7AE] bg-white px-3 py-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#8B6E43]" />
@@ -92,7 +92,7 @@ export function Footer() {
                   onClick={() => navigate('/shipping')}
                   className="hover:text-[#1E1C1A]"
                 >
-                  الشحن المجاني والتوصيل
+                  الشحن والتوصيل
                 </button>
               </li>
               <li>
@@ -210,7 +210,7 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#DFD4C1] pt-6 text-xs text-[#6C645B] sm:flex-row">
           <p>{settings.footerText}</p>
           <div className="flex items-center gap-4">
-            <span>العملة: {settings.currency} · شحن مجاني 100%</span>
+            <span>العملة: {settings.currency}</span>
             <button
               type="button"
               onClick={() => navigate('/admin')}

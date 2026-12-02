@@ -1,5 +1,6 @@
 import { Monitor, Save, Smartphone } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { adminFetch } from '../../lib/adminFetch';
 import { pushSettingsToFirestore } from '../../lib/firebase';
 import { ARABIC_FONTS, FONT_PAIRINGS, type StoreSettings } from '../../types/store';
 import type { AdminDashboardState } from './adminTypes';
@@ -24,7 +25,7 @@ export function TabThemeFonts({
     setSaving(true);
     setNotice(null);
     try {
-      const res = await fetch('/api/admin/settings', {
+      const res = await adminFetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

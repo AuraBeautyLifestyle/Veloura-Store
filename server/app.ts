@@ -6,12 +6,13 @@ import { ORDER_STATUSES, type OrderStatus, type StoreOrder, type StoreProduct } 
 import { analyzeProductWithGemini, generateAdCopyWithGemini } from './ai.ts';
 import {
   clearSessionCookie,
+  createAdminSession,
   getAdminSessionFromRequest,
   hashSecret,
   isEnvPasscodeConfigured,
   requireAdminRole,
+  revokeSessionFromRequest,
   setSessionCookie,
-  signSessionToken,
   verifyGoogleIdTokenForAdmin,
   verifyPasscodeOrHash,
   verifyRequestOrigin,
@@ -343,6 +344,11 @@ export function createApp() {
   });
 
   // ==================== ADMIN AUTH ====================
+  app.use('/api/admin', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    next();
+  });
+
   app.get('/api/admin/auth/status', (req, res) => {
     const session = getAdminSessionFromRequest(req);
     const authState = storeDb.getAuthState();
@@ -352,6 +358,7 @@ export function createApp() {
       actor: session?.actor || null,
       email: session?.email || null,
       role: session?.role || null,
+      expiresAt: session?.exp || null,
       setupRequired: !envManaged && !authState.setupCompleted,
       envManaged,
     });
@@ -386,15 +393,15 @@ export function createApp() {
       updatedAt: new Date().toISOString(),
     });
 
-    const token = signSessionToken({
+    const { token, expiresAt } = createAdminSession({
       actor: 'المشرف العام',
       email: 'mac.apps.1990@gmail.com',
       role: 'super_admin',
     });
-    setSessionCookie(res, token);
+    setSessionCookie(req, res, token, expiresAt);
     storeDb.appendAuditLog('المشرف العام', 'super_admin', 'إعداد كلمة المرور الأولي', 'تم تأمين لوحة التحكم.');
 
-    res.json({ ok: true, role: 'super_admin', recoveryCode });
+    res.json({ ok: true, role: 'super_admin', recoveryCode, token, expiresAt });
   });
 
   app.post('/api/admin/auth/login', (req, res) => {
@@ -419,11 +426,11 @@ export function createApp() {
     const actor = member?.name || 'المشرف العام';
     const email = member?.email || 'mac.apps.1990@gmail.com';
 
-    const token = signSessionToken({ actor, email, role });
-    setSessionCookie(res, token);
+    const { token, expiresAt } = createAdminSession({ actor, email, role });
+    setSessionCookie(req, res, token, expiresAt);
     storeDb.appendAuditLog(actor, role, 'تسجيل دخول إداري', `دخول ناجح بصلاحية ${role}`);
 
-    res.json({ ok: true, actor, email, role });
+    res.json({ ok: true, actor, email, role, token, expiresAt });
   });
 
   app.post('/api/admin/auth/recover', (req, res) => {
@@ -458,15 +465,15 @@ export function createApp() {
       updatedAt: new Date().toISOString(),
     });
 
-    const token = signSessionToken({
+    const { token, expiresAt } = createAdminSession({
       actor: 'المشرف العام',
       email: 'mac.apps.1990@gmail.com',
       role: 'super_admin',
     });
-    setSessionCookie(res, token);
+    setSessionCookie(req, res, token, expiresAt);
     storeDb.appendAuditLog('المشرف العام', 'super_admin', 'استرداد كلمة المرور', 'تم تعيين كلمة مرور جديدة برمز الاسترداد.');
 
-    res.json({ ok: true, recoveryCode: nextRecoveryCode });
+    res.json({ ok: true, recoveryCode: nextRecoveryCode, token, expiresAt });
   });
 
   app.post('/api/admin/auth/google-session', async (req, res) => {
@@ -474,21 +481,30 @@ export function createApp() {
       res.status(403).json({ error: 'مصدر الطلب غير مصرح به.' });
       return;
     }
-    const idToken = String((req.body as { idToken?: string }).idToken || '').trim();
-    const verified = await verifyGoogleIdTokenForAdmin(idToken);
+    const body = req.body as { idToken?: string; silentRestore?: boolean };
+    const idToken = String(body.idToken || '').trim();
+    const verified = await verifyGoogleIdTokenForAdmin(idToken, {
+      enforceRecentLogin24h: Boolean(body.silentRestore),
+    });
     if (!verified) {
-      res.status(403).json({ error: 'هذا الحساب غير مخول للوصول الإداري.' });
+      res.status(body.silentRestore ? 401 : 403).json({
+        error: body.silentRestore
+          ? 'انتهت صلاحية الجلسة (24 ساعة). يرجى تسجيل الدخول مجدداً.'
+          : 'هذا الحساب غير مخول للوصول الإداري.',
+      });
       return;
     }
 
-    const token = signSessionToken({
+    const { token, expiresAt } = createAdminSession({
       actor: verified.name,
       email: verified.email,
       role: verified.role,
     });
-    setSessionCookie(res, token);
-    storeDb.appendAuditLog(verified.name, verified.role, 'دخول عبر Google', `ربط جلسة السحابة للبريد ${verified.email}`);
-    res.json({ ok: true, ...verified });
+    setSessionCookie(req, res, token, expiresAt);
+    if (!body.silentRestore) {
+      storeDb.appendAuditLog(verified.name, verified.role, 'دخول عبر Google', `ربط جلسة السحابة للبريد ${verified.email}`);
+    }
+    res.json({ ok: true, ...verified, token, expiresAt });
   });
 
   app.post('/api/admin/auth/logout', (req, res) => {
@@ -496,7 +512,8 @@ export function createApp() {
       res.status(403).json({ error: 'مصدر الطلب غير مصرح به.' });
       return;
     }
-    clearSessionCookie(res);
+    revokeSessionFromRequest(req);
+    clearSessionCookie(req, res);
     res.json({ ok: true });
   });
 

@@ -16,6 +16,11 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  adminFetch,
+  setInMemoryAdminToken,
+  tryRestoreGoogleAdminSession,
+} from '../../lib/adminFetch';
+import {
   formatFirebaseErrorArabic,
   getPendingSyncCount,
   logoutGoogleWorkspace,
@@ -70,25 +75,53 @@ export function AdminPortal() {
   const [cloudEmail, setCloudEmail] = useState<string | null>(null);
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [cloudNotice, setCloudNotice] = useState<string | null>(null);
+  const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
 
   const loadAuthAndDashboard = useCallback(async () => {
     try {
-      const statusRes = await fetch('/api/admin/auth/status');
-      const statusData = (await statusRes.json()) as AuthStatus;
+      setDashboardLoadError(null);
+      let statusRes = await adminFetch('/api/admin/auth/status');
+      let statusData = (await statusRes.json()) as AuthStatus;
+
+      if (!statusData.authenticated) {
+        const restored = await tryRestoreGoogleAdminSession();
+        if (restored) {
+          statusRes = await adminFetch('/api/admin/auth/status');
+          statusData = (await statusRes.json()) as AuthStatus;
+        }
+      }
+
       setAuthStatus(statusData);
 
       if (statusData.authenticated) {
-        const dashRes = await fetch('/api/admin/dashboard');
+        const dashRes = await adminFetch('/api/admin/dashboard');
         if (dashRes.ok) {
           const dashData = (await dashRes.json()) as AdminDashboardState;
           setDashboard(dashData);
           setSettings(dashData.settings);
           setProducts(dashData.products);
           setCustomPages(dashData.customPages);
+        } else if (dashRes.status === 401) {
+          setAuthStatus({ ...statusData, authenticated: false });
+          setDashboard(null);
+        } else {
+          setDashboardLoadError('تعذر تحميل بيانات لوحة التحكم. يرجى المحاولة مجدداً.');
         }
+      } else {
+        setDashboard(null);
       }
     } catch {
-      // Ignore network blip
+      setAuthStatus((prev) =>
+        prev ?? {
+          authenticated: false,
+          actor: null,
+          email: null,
+          role: null,
+          setupRequired: false,
+          envManaged: true,
+        }
+      );
+      setDashboardLoadError('حدث انقطاع مؤقت في الاتصال بالخادم.');
     }
   }, [setSettings, setProducts, setCustomPages]);
 
@@ -177,7 +210,7 @@ export function AdminPortal() {
     const ms = Math.max(15000, (cfg.syncIntervalSeconds || 25) * 1000);
     const id = window.setInterval(async () => {
       try {
-        const res = await fetch('/api/admin/sheets/apps-script-sync', {
+        const res = await adminFetch('/api/admin/sheets/apps-script-sync', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ appsScriptUrl: cfg.appsScriptUrl }),
@@ -205,7 +238,8 @@ export function AdminPortal() {
   }, [authStatus?.authenticated, dashboard?.sheetsConfig?.autoSyncEnabled, dashboard?.sheetsConfig?.appsScriptUrl, dashboard?.sheetsConfig?.syncIntervalSeconds]);
 
   const handleLogout = async () => {
-    await fetch('/api/admin/auth/logout', { method: 'POST' });
+    await adminFetch('/api/admin/auth/logout', { method: 'POST' }).catch(() => undefined);
+    setInMemoryAdminToken(null);
     await logoutGoogleWorkspace().catch(() => undefined);
     setDashboard(null);
     void loadAuthAndDashboard();
@@ -219,8 +253,25 @@ export function AdminPortal() {
     );
   }
 
-  if (!authStatus.authenticated || !dashboard) {
+  if (!authStatus.authenticated) {
     return <AdminLogin status={authStatus} onAuthenticated={loadAuthAndDashboard} />;
+  }
+
+  if (!dashboard) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#FAF6EE] p-4 text-center text-sm text-[#6C645B]">
+        <p>{dashboardLoadError || 'جاري تحميل بيانات لوحة التحكم...'}</p>
+        {dashboardLoadError && (
+          <button
+            type="button"
+            onClick={() => void loadAuthAndDashboard()}
+            className="border border-[#8B6E43] bg-[#1E1C1A] px-5 py-2 text-xs font-semibold text-white"
+          >
+            إعادة المحاولة
+          </button>
+        )}
+      </div>
+    );
   }
 
   const allowedTabs = ADMIN_TABS.filter((t) => t.roles.includes(dashboard.role));
@@ -239,11 +290,15 @@ export function AdminPortal() {
           await logoutGoogleWorkspace().catch(() => undefined);
         }
         const { user, idToken } = await signInWithGoogleCloud();
-        await fetch('/api/admin/auth/google-session', {
+        const gsRes = await adminFetch('/api/admin/auth/google-session', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ idToken }),
-        }).catch(() => undefined);
+        }).catch(() => null);
+        if (gsRes?.ok) {
+          const gsJson = (await gsRes.json().catch(() => ({}))) as { token?: string };
+          if (gsJson.token) setInMemoryAdminToken(gsJson.token);
+        }
         currentEmail = user.email || null;
         setCloudEmail(currentEmail);
       }

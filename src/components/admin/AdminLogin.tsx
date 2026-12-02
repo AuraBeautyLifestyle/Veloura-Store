@@ -1,5 +1,6 @@
 import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { adminFetch, setInMemoryAdminToken } from '../../lib/adminFetch';
 import { signInWithGoogleCloud } from '../../lib/firebase';
 import { useStore } from '../../lib/storeContext';
 
@@ -36,13 +37,19 @@ export function AdminLogin({
     setErrorMsg(null);
     setBusy(true);
     try {
-      const res = await fetch('/api/admin/auth/setup', {
+      const res = await adminFetch('/api/admin/auth/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode }),
       });
-      const data = (await res.json()) as { ok?: boolean; recoveryCode?: string; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        recoveryCode?: string;
+        token?: string;
+        error?: string;
+      };
       if (!res.ok) throw new Error(data.error || 'فشل الإعداد الأولي.');
+      setInMemoryAdminToken(data.token ?? null);
       if (data.recoveryCode) {
         setIssuedRecoveryCode(data.recoveryCode);
       } else {
@@ -60,13 +67,14 @@ export function AdminLogin({
     setErrorMsg(null);
     setBusy(true);
     try {
-      const res = await fetch('/api/admin/auth/login', {
+      const res = await adminFetch('/api/admin/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode, email: email.trim() || undefined }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as { ok?: boolean; token?: string; error?: string };
       if (!res.ok) throw new Error(data.error || 'كلمة المرور غير صحيحة.');
+      setInMemoryAdminToken(data.token ?? null);
       onAuthenticated();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'تعذر تسجيل الدخول.');
@@ -80,13 +88,18 @@ export function AdminLogin({
     setErrorMsg(null);
     setBusy(true);
     try {
-      const res = await fetch('/api/admin/auth/recover', {
+      const res = await adminFetch('/api/admin/auth/recover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ recoveryCode, newPasscode }),
       });
-      const data = (await res.json()) as { recoveryCode?: string; error?: string };
+      const data = (await res.json()) as {
+        recoveryCode?: string;
+        token?: string;
+        error?: string;
+      };
       if (!res.ok) throw new Error(data.error || 'رمز الاسترداد غير صحيح.');
+      setInMemoryAdminToken(data.token ?? null);
       if (data.recoveryCode) {
         setIssuedRecoveryCode(data.recoveryCode);
       } else {
@@ -104,13 +117,14 @@ export function AdminLogin({
     setBusy(true);
     try {
       const { idToken } = await signInWithGoogleCloud();
-      const res = await fetch('/api/admin/auth/google-session', {
+      const res = await adminFetch('/api/admin/auth/google-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as { ok?: boolean; token?: string; error?: string };
       if (!res.ok) throw new Error(data.error || 'حساب Google غير مخول للإدارة.');
+      setInMemoryAdminToken(data.token ?? null);
       onAuthenticated();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'تعذر تسجيل الدخول عبر Google.');

@@ -15,8 +15,8 @@
   "accentColor": "#8B6E43",
   "backgroundColor": "#FFFFFF",
   "surfaceColor": "#F3ECE0",
-  "announcementText": "شحن مجاني 100% لجميع الطلبات وفي كل مدن المغرب · الدفع نقداً عند الاستلام · VELOURA",
-  "footerText": "© 2026 VELOURA للجمال المغربي — جميع الحقوق محفوظة · الشحن المجاني للجميع",
+  "announcementText": "شحن مجاني لجميع مدن المغرب · الدفع نقداً عند الاستلام · VELOURA",
+  "footerText": "© 2026 VELOURA للجمال المغربي — جميع الحقوق محفوظة",
   "contactPhone": "+212 6 00 00 00 00",
   "contactWhatsapp": "+212600000000",
   "contactEmail": "bonjour@veloura.ma",
@@ -108,7 +108,7 @@
       "visible": true,
       "title": "سرّ الإشراقة المخملية… جمال نقي يليق ببشرتك",
       "subtitle": "نقية · فاخرة · بدون بارابين · VELOURA",
-      "body": "مستحضرات مغربية أصيلة بتركيز نباتي نادر من زيت الأركان البكر وماء ورد دادس، مصاغة بحرفية مخبرية لتمنحك توهجاً حريرياً كل يوم مع شحن مجاني 100%.",
+      "body": "مستحضرات مغربية أصيلة بتركيز نباتي نادر من زيت الأركان البكر وماء ورد دادس، مصاغة بحرفية مخبرية لتمنحك توهجاً حريرياً كل يوم.",
       "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
       "ctaLabel": "اكتشفي التشكيلة الآن",
       "ctaUrl": "#catalog",
@@ -154,14 +154,14 @@
       "type": "offers",
       "visible": true,
       "title": "عروض وباقات VELOURA الحصرية",
-      "subtitle": "تخفيضات محدودة · شحن مجاني 100% لجميع المدن",
-      "body": "استفيدي من باقاتنا المختارة بأسعار تفضيلية وتوفير فوري مع الدفع عند الاستلام.",
+      "subtitle": "تخفيضات محدودة على المختارات",
+      "body": "استفيدي من باقاتنا المختارة بأسعار تفضيلية وتوفير فوري على روتينك اليومي.",
       "backgroundTone": "white",
       "items": [
         {
           "id": "offer-glow-kit",
           "title": "باقة الإشراقة المغربية المتكاملة (4 قطع)",
-          "subtitle": "العرض الأكثر طلباً · شحن مجاني",
+          "subtitle": "العرض الأكثر طلباً · توفير 25%",
           "badge": "خصم 25%",
           "description": "روتين يومي متكامل: غسول الورد + سيروم الأركان + كريم أورا + واقي الشمس SPF50+ في باقة واحدة فاخرة.",
           "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
@@ -216,22 +216,47 @@
       "backgroundTone": "white"
     },
     {
-      "id": "sec-ticker-6",
-      "type": "announcement",
+      "id": "sec-supplements-showcase",
+      "type": "supplements_showcase",
       "visible": true,
-      "title": "شحن مجاني 100% لجميع الطلبات · الدفع عند الاستلام · VELOURA · شحن مجاني لجميع المدن",
-      "subtitle": "",
+      "title": "مكملات VELOURA الغذائية",
+      "subtitle": "الجمال من الداخل",
       "body": "",
-      "backgroundTone": "sand"
-    },
-    {
-      "id": "sec-studio-7",
-      "type": "grid",
-      "visible": true,
-      "title": "منتجات VELOURA المختارة",
-      "subtitle": "الأكثر طلباً",
-      "category": "الكل",
-      "backgroundTone": "white"
+      "ctaLabel": "تصفحي الكل",
+      "ctaUrl": "#catalog",
+      "backgroundTone": "champagne",
+      "items": [
+        {
+          "id": "supp-collagen",
+          "title": "كولاجين بحري + فيتامين C",
+          "subtitle": "مرونة ونضارة البشرة · 30 يوماً",
+          "image": "/src/assets/images/supplement_marine_collagen_1796221383216.jpg",
+          "productId": "prod-collagen-marine",
+          "offerPrice": 279,
+          "originalPrice": 350,
+          "ctaLabel": "التفاصيل"
+        },
+        {
+          "id": "supp-biotin",
+          "title": "مركب البيوتين والزنك للشعر",
+          "subtitle": "كثافة الشعر والأظافر · 60 كبسولة",
+          "image": "/src/assets/images/supplement_biotin_capsules_1796221384144.jpg",
+          "productId": "prod-biotin-hair",
+          "offerPrice": 199,
+          "originalPrice": 250,
+          "ctaLabel": "التفاصيل"
+        },
+        {
+          "id": "supp-omega",
+          "title": "كبسولات الأركان وأوميغا 3-6-9",
+          "subtitle": "ترطيب وإشراقة متوازنة · 60 كبسولة",
+          "image": "/src/assets/images/supplement_argan_softgels_1796221384803.jpg",
+          "productId": "prod-omega-glow",
+          "offerPrice": 245,
+          "originalPrice": 310,
+          "ctaLabel": "التفاصيل"
+        }
+      ]
     },
     {
       "id": "sec-testimonials-4",
@@ -239,12 +264,12 @@
       "visible": true,
       "title": "ثقة عميلاتنا سرّ تألق VELOURA",
       "subtitle": "قصص جمال حقيقية وموثقة",
-      "backgroundTone": "champagne",
+      "backgroundTone": "white",
       "items": [
         {
           "id": "rev-1",
           "title": "إشراقة واضحة وبشرة مخملية منذ الأسبوع الثاني",
-          "description": "من الأسبوع الثاني لاحظت توحيداً واضحاً في اللون ونعومة مذهلة، والتوصيل المجاني وصلني في الدار البيضاء خلال أقل من 24 ساعة.",
+          "description": "من الأسبوع الثاني لاحظت توحيداً واضحاً في اللون ونعومة مذهلة، ووصلتني طلبيتي إلى الدار البيضاء خلال أقل من 24 ساعة.",
           "author": "سلمى بناني",
           "city": "الدار البيضاء",
           "image": "/src/assets/images/product_argan_serum_1796160199887.jpg",
@@ -262,7 +287,7 @@
         {
           "id": "rev-3",
           "title": "لمعان صحي وانسيابية للشعر من أول استخدام",
-          "description": "رائحته ناعمة جداً ولا يثقل الشعر. خدمة الشحن المجاني والدفع عند الاستلام جعلت التجربة مريحة للغاية.",
+          "description": "رائحته ناعمة جداً ولا يثقل الشعر، والنتائج في اللمعان والنعومة ملحوظة منذ الأسبوع الأول.",
           "author": "خديجة العلوي",
           "city": "مراكش",
           "image": "/src/assets/images/product_hair_elixir_1796160201977.jpg",
@@ -289,7 +314,7 @@
       "title": "المنتج الأيقوني للشراء السريع",
       "subtitle": "الأكثر مبيعاً",
       "productId": "prod-argan-serum",
-      "ctaLabel": "اشتري الآن — شحن مجاني 100%",
+      "ctaLabel": "اشتري الآن",
       "backgroundTone": "champagne"
     },
     {
@@ -348,7 +373,7 @@
           "tag": "02 ماي 2026",
           "subtitle": "ترطيب عميق · لجميع أنواع البشرة",
           "title": "كريم عضوي ناعم لتجديد حيوية الوجه واليدين",
-          "description": "تركيبة مخملية سريعة الامتصاص تمنحك ملمساً حريرياً مع شحن مجاني 100% لجميع مدن المملكة.",
+          "description": "تركيبة مخملية سريعة الامتصاص تمنحك ملمساً حريرياً وترطيباً يدوم طوال اليوم.",
           "image": "/src/assets/images/product_hydra_cream_1796160202377.jpg",
           "ctaLabel": "اقرئي المزيد",
           "ctaUrl": "/shipping"
@@ -361,7 +386,7 @@
       "visible": true,
       "title": "شاركينا إطلالتك على إنستغرام",
       "subtitle": "@VELOURA.MAROC",
-      "body": "تألقي بروتينك اليومي مع منتجات VELOURA واستمتعي بشحن مجاني لكل طلباتك.",
+      "body": "تألقي بروتينك اليومي مع منتجات VELOURA وشاركينا إطلالتك المشرقة.",
       "backgroundTone": "white",
       "items": [
         { "id": "ig-1", "title": "إطلالة 1", "image": "/src/assets/images/product_argan_serum_1796160199887.jpg" },
@@ -378,7 +403,7 @@
       "visible": true,
       "title": "سرّ الإشراقة المخملية… جمال نقي يليق ببشرتك",
       "subtitle": "نقية · فاخرة · بدون بارابين · VELOURA",
-      "body": "مستحضرات مغربية أصيلة بتركيز نباتي نادر من زيت الأركان البكر وماء ورد دادس، مصاغة بحرفية مخبرية لتمنحك توهجاً حريرياً كل يوم مع شحن مجاني 100%.",
+      "body": "مستحضرات مغربية أصيلة بتركيز نباتي نادر من زيت الأركان البكر وماء ورد دادس، مصاغة بحرفية مخبرية لتمنحك توهجاً حريرياً كل يوم.",
       "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
       "ctaLabel": "اكتشفي التشكيلة الآن",
       "ctaUrl": "#catalog",
@@ -424,14 +449,14 @@
       "type": "offers",
       "visible": true,
       "title": "عروض وباقات VELOURA الحصرية",
-      "subtitle": "تخفيضات محدودة · شحن مجاني 100% لجميع المدن",
-      "body": "استفيدي من باقاتنا المختارة بأسعار تفضيلية وتوفير فوري مع الدفع عند الاستلام.",
+      "subtitle": "تخفيضات محدودة على المختارات",
+      "body": "استفيدي من باقاتنا المختارة بأسعار تفضيلية وتوفير فوري على روتينك اليومي.",
       "backgroundTone": "white",
       "items": [
         {
           "id": "offer-glow-kit",
           "title": "باقة الإشراقة المغربية المتكاملة (4 قطع)",
-          "subtitle": "العرض الأكثر طلباً · شحن مجاني",
+          "subtitle": "العرض الأكثر طلباً · توفير 25%",
           "badge": "خصم 25%",
           "description": "روتين يومي متكامل: غسول الورد + سيروم الأركان + كريم أورا + واقي الشمس SPF50+ في باقة واحدة فاخرة.",
           "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
@@ -486,22 +511,47 @@
       "backgroundTone": "white"
     },
     {
-      "id": "sec-ticker-6",
-      "type": "announcement",
+      "id": "sec-supplements-showcase",
+      "type": "supplements_showcase",
       "visible": true,
-      "title": "شحن مجاني 100% لجميع الطلبات · الدفع عند الاستلام · VELOURA · شحن مجاني لجميع المدن",
-      "subtitle": "",
+      "title": "مكملات VELOURA الغذائية",
+      "subtitle": "الجمال من الداخل",
       "body": "",
-      "backgroundTone": "sand"
-    },
-    {
-      "id": "sec-studio-7",
-      "type": "grid",
-      "visible": true,
-      "title": "منتجات VELOURA المختارة",
-      "subtitle": "الأكثر طلباً",
-      "category": "الكل",
-      "backgroundTone": "white"
+      "ctaLabel": "تصفحي الكل",
+      "ctaUrl": "#catalog",
+      "backgroundTone": "champagne",
+      "items": [
+        {
+          "id": "supp-collagen",
+          "title": "كولاجين بحري + فيتامين C",
+          "subtitle": "مرونة ونضارة البشرة · 30 يوماً",
+          "image": "/src/assets/images/supplement_marine_collagen_1796221383216.jpg",
+          "productId": "prod-collagen-marine",
+          "offerPrice": 279,
+          "originalPrice": 350,
+          "ctaLabel": "التفاصيل"
+        },
+        {
+          "id": "supp-biotin",
+          "title": "مركب البيوتين والزنك للشعر",
+          "subtitle": "كثافة الشعر والأظافر · 60 كبسولة",
+          "image": "/src/assets/images/supplement_biotin_capsules_1796221384144.jpg",
+          "productId": "prod-biotin-hair",
+          "offerPrice": 199,
+          "originalPrice": 250,
+          "ctaLabel": "التفاصيل"
+        },
+        {
+          "id": "supp-omega",
+          "title": "كبسولات الأركان وأوميغا 3-6-9",
+          "subtitle": "ترطيب وإشراقة متوازنة · 60 كبسولة",
+          "image": "/src/assets/images/supplement_argan_softgels_1796221384803.jpg",
+          "productId": "prod-omega-glow",
+          "offerPrice": 245,
+          "originalPrice": 310,
+          "ctaLabel": "التفاصيل"
+        }
+      ]
     },
     {
       "id": "sec-testimonials-4",
@@ -509,12 +559,12 @@
       "visible": true,
       "title": "ثقة عميلاتنا سرّ تألق VELOURA",
       "subtitle": "قصص جمال حقيقية وموثقة",
-      "backgroundTone": "champagne",
+      "backgroundTone": "white",
       "items": [
         {
           "id": "rev-1",
           "title": "إشراقة واضحة وبشرة مخملية منذ الأسبوع الثاني",
-          "description": "من الأسبوع الثاني لاحظت توحيداً واضحاً في اللون ونعومة مذهلة، والتوصيل المجاني وصلني في الدار البيضاء خلال أقل من 24 ساعة.",
+          "description": "من الأسبوع الثاني لاحظت توحيداً واضحاً في اللون ونعومة مذهلة، ووصلتني طلبيتي إلى الدار البيضاء خلال أقل من 24 ساعة.",
           "author": "سلمى بناني",
           "city": "الدار البيضاء",
           "image": "/src/assets/images/product_argan_serum_1796160199887.jpg",
@@ -532,7 +582,7 @@
         {
           "id": "rev-3",
           "title": "لمعان صحي وانسيابية للشعر من أول استخدام",
-          "description": "رائحته ناعمة جداً ولا يثقل الشعر. خدمة الشحن المجاني والدفع عند الاستلام جعلت التجربة مريحة للغاية.",
+          "description": "رائحته ناعمة جداً ولا يثقل الشعر، والنتائج في اللمعان والنعومة ملحوظة منذ الأسبوع الأول.",
           "author": "خديجة العلوي",
           "city": "مراكش",
           "image": "/src/assets/images/product_hair_elixir_1796160201977.jpg",
@@ -559,7 +609,7 @@
       "title": "المنتج الأيقوني للشراء السريع",
       "subtitle": "الأكثر مبيعاً",
       "productId": "prod-argan-serum",
-      "ctaLabel": "اشتري الآن — شحن مجاني 100%",
+      "ctaLabel": "اشتري الآن",
       "backgroundTone": "champagne"
     },
     {
@@ -618,7 +668,7 @@
           "tag": "02 ماي 2026",
           "subtitle": "ترطيب عميق · لجميع أنواع البشرة",
           "title": "كريم عضوي ناعم لتجديد حيوية الوجه واليدين",
-          "description": "تركيبة مخملية سريعة الامتصاص تمنحك ملمساً حريرياً مع شحن مجاني 100% لجميع مدن المملكة.",
+          "description": "تركيبة مخملية سريعة الامتصاص تمنحك ملمساً حريرياً وترطيباً يدوم طوال اليوم.",
           "image": "/src/assets/images/product_hydra_cream_1796160202377.jpg",
           "ctaLabel": "اقرئي المزيد",
           "ctaUrl": "/shipping"
@@ -631,7 +681,7 @@
       "visible": true,
       "title": "شاركينا إطلالتك على إنستغرام",
       "subtitle": "@VELOURA.MAROC",
-      "body": "تألقي بروتينك اليومي مع منتجات VELOURA واستمتعي بشحن مجاني لكل طلباتك.",
+      "body": "تألقي بروتينك اليومي مع منتجات VELOURA وشاركينا إطلالتك المشرقة.",
       "backgroundTone": "white",
       "items": [
         { "id": "ig-1", "title": "إطلالة 1", "image": "/src/assets/images/product_argan_serum_1796160199887.jpg" },
@@ -641,5 +691,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-02T06:05:00.000Z"
+  "updatedAt": "2026-12-02T06:53:00.000Z"
 }

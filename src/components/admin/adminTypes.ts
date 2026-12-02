@@ -1,3 +1,4 @@
+import { adminFetch } from '../../lib/adminFetch';
 import type {
   AdminMember,
   AdminRole,
@@ -148,7 +149,7 @@ async function maybeCompressRasterImage(file: File): Promise<string> {
 
 export async function uploadImageToServer(file: File): Promise<string> {
   const dataUrl = await maybeCompressRasterImage(file);
-  const res = await fetch('/api/admin/upload', {
+  const res = await adminFetch('/api/admin/upload', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ dataUrl, filename: file.name }),

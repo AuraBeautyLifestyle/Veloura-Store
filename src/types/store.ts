@@ -22,6 +22,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export const PRODUCT_CATEGORIES = [
   'الكل',
+  'المكملات الغذائية',
   'العناية بالوجه',
   'تنظيف البشرة',
   'ترطيب البشرة',
@@ -84,6 +85,7 @@ export const PAGE_SECTION_TYPES = [
   'hero',
   'brand_hero',
   'offers',
+  'supplements_showcase',
   'product_spotlight',
   'banner',
   'announcement',

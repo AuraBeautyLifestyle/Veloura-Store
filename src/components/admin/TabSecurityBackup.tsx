@@ -1,5 +1,6 @@
 import { Download, KeyRound, Plus, Shield, Trash2, Upload } from 'lucide-react';
 import { useState, type ChangeEvent } from 'react';
+import { adminFetch } from '../../lib/adminFetch';
 import type { AdminMember, AdminRole } from '../../types/store';
 import type { AdminDashboardState } from './adminTypes';
 
@@ -35,7 +36,7 @@ export function TabSecurityBackup({
 
   const saveAdmins = async (next: AdminMember[]) => {
     setAdmins(next);
-    const res = await fetch('/api/admin/admins', {
+    const res = await adminFetch('/api/admin/admins', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ admins: next }),
@@ -65,7 +66,7 @@ export function TabSecurityBackup({
   };
 
   const handleRotateRecovery = async () => {
-    const res = await fetch('/api/admin/security/rotate-recovery', { method: 'POST' });
+    const res = await adminFetch('/api/admin/security/rotate-recovery', { method: 'POST' });
     const json = (await res.json()) as { recoveryCode?: string };
     if (res.ok && json.recoveryCode) {
       setRotatedCode(json.recoveryCode);
@@ -73,7 +74,7 @@ export function TabSecurityBackup({
   };
 
   const handleExportBackup = async () => {
-    const res = await fetch('/api/admin/backup/export');
+    const res = await adminFetch('/api/admin/backup/export');
     const json = await res.json();
     const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -92,7 +93,7 @@ export function TabSecurityBackup({
     try {
       const text = await file.text();
       const backup = JSON.parse(text) as Record<string, unknown>;
-      const res = await fetch('/api/admin/backup/import', {
+      const res = await adminFetch('/api/admin/backup/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ backup, sections: restoreSections }),

@@ -1,5 +1,6 @@
 import { Bell, FileSpreadsheet, Plus, RefreshCw, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { adminFetch } from '../../lib/adminFetch';
 import { getGoogleAccessToken, signInWithGoogleWorkspace } from '../../lib/firebase';
 import {
   createStoreSpreadsheet,
@@ -98,7 +99,7 @@ export function TabNotificationsSheets({
 
   const saveChannels = async (next: NotificationChannelConfig[]) => {
     setChannels(next);
-    const res = await fetch('/api/admin/notifications', {
+    const res = await adminFetch('/api/admin/notifications', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ channels: next }),
@@ -124,7 +125,7 @@ export function TabNotificationsSheets({
   const testChannel = async (channel: NotificationChannelConfig) => {
     setBusy(true);
     try {
-      const res = await fetch('/api/admin/notifications/test', {
+      const res = await adminFetch('/api/admin/notifications/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ channel }),
@@ -148,7 +149,7 @@ export function TabNotificationsSheets({
 
   const detectTelegram = async (channelId: string, botToken: string) => {
     setNotice(null);
-    const res = await fetch('/api/admin/notifications/telegram-detect', {
+    const res = await adminFetch('/api/admin/notifications/telegram-detect', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ botToken }),
@@ -183,7 +184,7 @@ export function TabNotificationsSheets({
 
   const saveSheetsConfigToServer = async (next: GoogleSheetsConfig) => {
     setSheetsCfg(next);
-    const res = await fetch('/api/admin/sheets/config', {
+    const res = await adminFetch('/api/admin/sheets/config', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(next),
@@ -253,7 +254,7 @@ export function TabNotificationsSheets({
     try {
       const token = await ensureOAuthToken();
       const updates = await pullOrderStatusesFromGoogleSheet(token, sheetsCfg.spreadsheetId);
-      const res = await fetch('/api/admin/sheets/apply-pulled-statuses', {
+      const res = await adminFetch('/api/admin/sheets/apply-pulled-statuses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ updates }),
@@ -271,7 +272,7 @@ export function TabNotificationsSheets({
   const handleAppsScriptSync = async () => {
     setBusy(true);
     try {
-      const res = await fetch('/api/admin/sheets/apps-script-sync', {
+      const res = await adminFetch('/api/admin/sheets/apps-script-sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ appsScriptUrl: sheetsCfg.appsScriptUrl }),

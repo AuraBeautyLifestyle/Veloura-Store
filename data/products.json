@@ -337,5 +337,132 @@
     ],
     "createdAt": "2026-10-20T10:00:00.000Z",
     "updatedAt": "2026-11-25T10:00:00.000Z"
+  },
+  {
+    "id": "prod-collagen-marine",
+    "name": "كولاجين بحري متحلل + فيتامين C لإشراقة البشرة",
+    "brand": "VELOURA NUTRI",
+    "category": "المكملات الغذائية",
+    "price": 279,
+    "compareAtPrice": 350,
+    "stock": 36,
+    "rating": 4.9,
+    "reviewCount": 118,
+    "visible": true,
+    "featured": true,
+    "showOnHome": true,
+    "image": "/src/assets/images/supplement_marine_collagen_1796221383216.jpg",
+    "gallery": [
+      "/src/assets/images/supplement_marine_collagen_1796221383216.jpg",
+      "/src/assets/images/supplement_argan_softgels_1796221384803.jpg",
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg"
+    ],
+    "shortDescription": "ببتيدات كولاجين بحري نوع 1 و3 مدعمة بفيتامين C وحمض الهيالورونيك لمرونة ونضارة البشرة.",
+    "description": "مكمل غذائي فائق النقاء يحتوي على 5000 ملغ من الكولاجين البحري المتحلل ذي الامتصاص السريع، ممزوج مع فيتامين C الطبيعي والهيالورونيك لدعم بناء الكولاجين الداخلي وترطيب البشرة من العمق.",
+    "benefits": [
+      "يحسن مرونة البشرة ويمنح الوجه مظهراً ممتلئاً ومشرقاً",
+      "يدعم صحة المفاصل وقوة الشعر والأظافر بفضل الأحماض الأمينية",
+      "خالٍ تماماً من السكر والغلوتين والمواد الحافظة الاصطناعية"
+    ],
+    "ingredients": [
+      "ببتيدات كولاجين بحري متحلل (5000 ملغ)",
+      "فيتامين C من خلاصة الأسيرولا العضوية (80 ملغ)",
+      "حمض الهيالورونيك النباتي (50 ملغ)",
+      "الزنك المخلبي لدعم تجدد الخلايا"
+    ],
+    "howToUse": "امزجي مكيالاً واحداً (10 غ) في كوب ماء أو عصير دافئ أو بارد صباحاً قبل الإفطار يومياً.",
+    "skinType": "مناسب لجميع أنواع البشرة للنساء والرجال (حلال 100%)",
+    "sizeLabel": "200 غ · 30 حصة يومية",
+    "relatedIds": [
+      "prod-biotin-hair",
+      "prod-omega-glow",
+      "prod-argan-serum"
+    ],
+    "createdAt": "2026-11-01T10:00:00.000Z",
+    "updatedAt": "2026-12-02T06:20:00.000Z"
+  },
+  {
+    "id": "prod-biotin-hair",
+    "name": "مركب البيوتين والزنك والسيليكا لتقوية الشعر",
+    "brand": "VELOURA NUTRI",
+    "category": "المكملات الغذائية",
+    "price": 199,
+    "compareAtPrice": 250,
+    "stock": 44,
+    "rating": 4.9,
+    "reviewCount": 96,
+    "visible": true,
+    "featured": true,
+    "showOnHome": true,
+    "image": "/src/assets/images/supplement_biotin_capsules_1796221384144.jpg",
+    "gallery": [
+      "/src/assets/images/supplement_biotin_capsules_1796221384144.jpg",
+      "/src/assets/images/product_hair_elixir_1796160201977.jpg",
+      "/src/assets/images/supplement_marine_collagen_1796221383216.jpg"
+    ],
+    "shortDescription": "كبسولات نباتية عالية التركيز بالبيوتين والزنك والسيليكا للحد من تساقط الشعر وتكثيفه.",
+    "description": "صيغة علمية متكاملة تجمع بين 5000 ميكروغرام من البيوتين النقي وخلاصة الخيزران الغنية بالسيليكا مع الزنك وفيتامينات B المركبة لتغذية بصيلات الشعر وتقوية الأظافر الهشة.",
+    "benefits": [
+      "يقلل تساقط الشعر الموسمي ويحفز نمو شعيرات جديدة صحية",
+      "يقوي الأظافر الضعيفة ويمنحها صلابة ولمعاناً طبيعياً",
+      "كبسولات نباتية لطيفة على المعدة وسهلة البلع"
+    ],
+    "ingredients": [
+      "بيوتين نقي B7 (5000 ميكروغرام)",
+      "خلاصة الخيزران الغنية بالسيليكا (100 ملغ)",
+      "زنك + سيلينيوم + فيتامين B5 و B6"
+    ],
+    "howToUse": "تُؤخذ كبسولتان يومياً مع كوب ماء أثناء وجبة الغداء لمدة 3 أشهر متواصلة لأفضل النتائج.",
+    "skinType": "مناسب لمن يعانون من ضعف أو تساقط الشعر وتكسر الأظافر",
+    "sizeLabel": "60 كبسولة نباتية · شهر كامل",
+    "relatedIds": [
+      "prod-collagen-marine",
+      "prod-hair-elixir",
+      "prod-omega-glow"
+    ],
+    "createdAt": "2026-11-05T10:00:00.000Z",
+    "updatedAt": "2026-12-02T06:20:00.000Z"
+  },
+  {
+    "id": "prod-omega-glow",
+    "name": "كبسولات زيت الأركان البكر وأوميغا 3-6-9 للنضارة",
+    "brand": "VELOURA NUTRI",
+    "category": "المكملات الغذائية",
+    "price": 245,
+    "compareAtPrice": 310,
+    "stock": 31,
+    "rating": 4.8,
+    "reviewCount": 74,
+    "visible": true,
+    "featured": false,
+    "showOnHome": true,
+    "image": "/src/assets/images/supplement_argan_softgels_1796221384803.jpg",
+    "gallery": [
+      "/src/assets/images/supplement_argan_softgels_1796221384803.jpg",
+      "/src/assets/images/product_argan_serum_1796160199887.jpg",
+      "/src/assets/images/supplement_marine_collagen_1796221383216.jpg"
+    ],
+    "shortDescription": "كبسولات غذائية غنية بزيت الأركان المغربي البكر وأحماض أوميغا وفيتامين E لإشراقة متوازنة.",
+    "description": "مستخلص من زيت الأركان الصالح للأكل المعصور على البارد من أراضي سوس، مدعم بأحماض أوميغا 3-6-9 النباتية وفيتامين E الطبيعي لتغذية حاجز البشرة الدهني من الداخل ودعم الحيوية اليومية.",
+    "benefits": [
+      "يرطب البشرة الجافة والمجهدة من الداخل ويقلل القشور",
+      "يوفر مضادات أكسدة طبيعية تحارب الإجهاد التأكسدي",
+      "يدعم التوازن الهرموني الصحي ونضارة البشرة والشعر"
+    ],
+    "ingredients": [
+      "زيت الأركان المغربي البكر الغذائي (600 ملغ)",
+      "مركب أوميغا 3 و 6 و 9 النباتي",
+      "فيتامين E الطبيعي (د-ألفا توكوفيرول)"
+    ],
+    "howToUse": "كبسولة إلى كبسولتين يومياً مع وجبة تحتوي على دهون صحية لامتصاص مثالي.",
+    "skinType": "البشرة الجافة والحساسة ومن يبحثون عن عناية متكاملة من الداخل",
+    "sizeLabel": "60 كبسولة هلامية نباتية",
+    "relatedIds": [
+      "prod-collagen-marine",
+      "prod-argan-serum",
+      "prod-biotin-hair"
+    ],
+    "createdAt": "2026-11-08T10:00:00.000Z",
+    "updatedAt": "2026-12-02T06:20:00.000Z"
   }
 ]

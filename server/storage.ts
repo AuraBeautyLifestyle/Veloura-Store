@@ -24,6 +24,17 @@ export interface AuthStateRecord {
   updatedAt: string;
 }
 
+export interface AdminSessionRecord {
+  id: string;
+  tokenHash: string;
+  actor: string;
+  email: string;
+  role: AdminRole;
+  createdAt: number;
+  expiresAt: number;
+  revoked?: boolean;
+}
+
 const DATA_FOLDER_NAME = 'data';
 const UPLOADS_FOLDER_NAME = 'uploads';
 const TMP_DATA_DIR = '/tmp/lilac-store-data';
@@ -192,6 +203,18 @@ export const storeDb = {
     const next = { ...state, updatedAt: new Date().toISOString() };
     writeJsonFile('authState.json', next);
     return next;
+  },
+
+  getAdminSessions(): AdminSessionRecord[] {
+    const raw = readJsonFile<AdminSessionRecord[]>('adminSessions.json', []);
+    const now = Date.now();
+    return Array.isArray(raw) ? raw.filter((s) => s && typeof s.expiresAt === 'number' && s.expiresAt > now) : [];
+  },
+  saveAdminSessions(sessions: AdminSessionRecord[]): AdminSessionRecord[] {
+    const now = Date.now();
+    const active = sessions.filter((s) => s && typeof s.expiresAt === 'number' && s.expiresAt > now).slice(-50);
+    writeJsonFile('adminSessions.json', active);
+    return active;
   },
 
   exportAll(): StoreDatabasePayload & { uploadedAssets: Record<string, string> } {

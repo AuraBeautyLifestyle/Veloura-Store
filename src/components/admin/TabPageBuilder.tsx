@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { DEFAULT_HOME_SECTIONS, HERO_BANNER_IMAGE } from '../../data/seedStore';
+import { adminFetch } from '../../lib/adminFetch';
 import { pushCustomPageToFirestore, pushSettingsToFirestore } from '../../lib/firebase';
 import {
   PAGE_SECTION_TYPES,
@@ -31,6 +32,7 @@ const SECTION_LABELS: Record<PageSectionType, string> = {
   hero: 'Hero (واجهة رئيسية)',
   brand_hero: 'Brand Hero (واجهة العلامة)',
   offers: 'عروض وتخفيضات حصرية (Offers)',
+  supplements_showcase: 'مكملات الجمال والصحة (Supplements)',
   product_spotlight: 'Product Spotlight (تسليط الضوء على منتج)',
   banner: 'Banner (بانر إعلاني)',
   announcement: 'Announcement (شريط إعلاني)',
@@ -59,6 +61,7 @@ const SECTION_LABELS: Record<PageSectionType, string> = {
 
 const SECTIONS_WITH_ITEMS = new Set<PageSectionType>([
   'offers',
+  'supplements_showcase',
   'features_icons',
   'testimonials',
   'faq',
@@ -131,22 +134,50 @@ export function TabPageBuilder({
         type: 'offers',
         visible: true,
         title: 'عروض وباقات حصرية',
-        subtitle: 'تخفيضات محدودة · شحن مجاني 100%',
-        body: 'استفيدي من عروضنا الحالية بأسعار تفضيلية وتوصيل مجاني لجميع مدن المغرب.',
+        subtitle: 'تخفيضات محدودة على الباقات المختارة',
+        body: 'استفيدي من باقاتنا الحالية بأسعار تفضيلية وتوفير فوري.',
         backgroundTone: 'white',
         items: [
           {
             id: `offer-${Date.now()}`,
             title: firstProd ? `عرض خاص: ${firstProd.name}` : 'باقة العناية الحصرية',
-            subtitle: 'عرض محدود · شحن مجاني',
+            subtitle: 'عرض محدود · توفير فوري',
             badge: 'خصم خاص',
             description:
-              firstProd?.shortDescription || 'استمتعي بهذا العرض الحصري مع الدفع عند الاستلام.',
+              firstProd?.shortDescription || 'استمتعي بهذا العرض الحصري والتركيبة الفاخرة.',
             image: firstProd?.image || HERO_BANNER_IMAGE,
             productId: firstProd?.id,
             offerPrice: firstProd?.price || 199,
             originalPrice: firstProd?.compareAtPrice || 260,
             ctaLabel: 'عرض تفاصيل العرض',
+          },
+        ],
+      };
+    }
+
+    if (type === 'supplements_showcase') {
+      const suppProd =
+        data.products.find((p) => p.category === 'المكملات الغذائية') || firstProd;
+      return {
+        id: `sec-supplements-${Date.now()}`,
+        type: 'supplements_showcase',
+        visible: true,
+        title: 'مكملات VELOURA الغذائية',
+        subtitle: 'الجمال من الداخل',
+        body: '',
+        ctaLabel: 'تصفحي الكل',
+        ctaUrl: '#catalog',
+        backgroundTone: 'champagne',
+        items: [
+          {
+            id: `supp-${Date.now()}`,
+            title: suppProd?.name || 'مكمل الجمال المتكامل',
+            subtitle: suppProd?.sizeLabel || '30 يوماً',
+            image: suppProd?.image || HERO_BANNER_IMAGE,
+            productId: suppProd?.id,
+            offerPrice: suppProd?.price || 249,
+            originalPrice: suppProd?.compareAtPrice || 310,
+            ctaLabel: 'التفاصيل',
           },
         ],
       };
@@ -211,7 +242,7 @@ export function TabPageBuilder({
     setSaving(true);
     setNotice(null);
     try {
-      const res = await fetch('/api/admin/settings', {
+      const res = await adminFetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
@@ -299,24 +330,36 @@ export function TabPageBuilder({
     const firstProd = data.products[0];
     const items = selectedSection.items || [];
     let newItem: PageSectionItem;
-    if (selectedSection.type === 'offers') {
+    if (selectedSection.type === 'offers' || selectedSection.type === 'supplements_showcase') {
+      const isSupp = selectedSection.type === 'supplements_showcase';
+      const candidate =
+        (isSupp ? data.products.find((p) => p.category === 'المكملات الغذائية') : null) ||
+        firstProd;
       newItem = {
-        id: `offer-${Date.now()}`,
-        title: firstProd ? `عرض خاص: ${firstProd.name}` : 'عرض جديد حصري',
-        subtitle: 'لفترة محدودة · شحن مجاني 100%',
-        badge: 'تخفيض حصري',
-        description: firstProd?.shortDescription || 'استفيدي من هذا العرض مع الدفع عند الاستلام.',
-        image: firstProd?.image || HERO_BANNER_IMAGE,
-        productId: firstProd?.id,
-        offerPrice: firstProd?.price || 199,
-        originalPrice: firstProd?.compareAtPrice || 260,
-        ctaLabel: 'عرض تفاصيل العرض',
+        id: `${isSupp ? 'supp' : 'offer'}-${Date.now()}`,
+        title: candidate
+          ? isSupp
+            ? candidate.name
+            : `عرض خاص: ${candidate.name}`
+          : isSupp
+          ? 'مكمل غذائي جديد'
+          : 'عرض جديد حصري',
+        subtitle: candidate?.sizeLabel || 'عرض محدود · توفير فوري',
+        badge: isSupp ? 'جرعة يومية متوازنة' : 'تخفيض حصري',
+        tag: isSupp ? 'نقي ومختبر' : undefined,
+        description:
+          candidate?.shortDescription || 'تركيبة فاخرة بعناية مغربية نقية.',
+        image: candidate?.image || HERO_BANNER_IMAGE,
+        productId: candidate?.id,
+        offerPrice: candidate?.price || 199,
+        originalPrice: candidate?.compareAtPrice || 260,
+        ctaLabel: isSupp ? 'عرض تفاصيل المكمل' : 'عرض تفاصيل العرض',
       };
     } else if (selectedSection.type === 'testimonials') {
       newItem = {
         id: `rev-${Date.now()}`,
         title: 'تجربة رائعة مع منتجات VELOURA',
-        description: 'جودة ممتازة وتوصيل مجاني سريع.',
+        description: 'جودة ممتازة ونتائج واضحة منذ الأسابيع الأولى.',
         author: 'عميلة جديدة',
         city: 'الدار البيضاء',
         rating: 5,
@@ -372,7 +415,7 @@ export function TabPageBuilder({
     setAiBusy(true);
     setNotice(null);
     try {
-      const res = await fetch('/api/ai/generate-copy', {
+      const res = await adminFetch('/api/ai/generate-copy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -404,7 +447,7 @@ export function TabPageBuilder({
 
   const handleCreateCustomPage = async () => {
     if (!newPageTitle.trim()) return;
-    const res = await fetch('/api/admin/custom-pages', {
+    const res = await adminFetch('/api/admin/custom-pages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -441,7 +484,7 @@ export function TabPageBuilder({
 
   const handleSaveCustomPage = async () => {
     if (!activeCustomPage) return;
-    const res = await fetch(`/api/admin/custom-pages/${activeCustomPage.id}`, {
+    const res = await adminFetch(`/api/admin/custom-pages/${activeCustomPage.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(activeCustomPage),
@@ -497,6 +540,14 @@ export function TabPageBuilder({
             >
               <Tag className="h-3.5 w-3.5" />
               + إضافة قسم عروض
+            </button>
+            <button
+              type="button"
+              onClick={() => addSection('supplements_showcase')}
+              className="inline-flex items-center gap-1 border border-[#1E1C1A] bg-[#FAF6EE] px-3 py-2 font-semibold text-[#1E1C1A] hover:bg-[#EDE4D5]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              + إضافة قسم مكملات
             </button>
             <button
               type="button"
@@ -1017,6 +1068,8 @@ export function TabPageBuilder({
                       <span className="font-bold text-[#1E1C1A]">
                         {selectedSection.type === 'offers'
                           ? `بطاقات العروض (${selectedSection.items?.length || 0})`
+                          : selectedSection.type === 'supplements_showcase'
+                          ? `بطاقات المكملات (${selectedSection.items?.length || 0})`
                           : `عناصر القسم (${selectedSection.items?.length || 0})`}
                       </span>
                       <button
@@ -1025,7 +1078,11 @@ export function TabPageBuilder({
                         className="inline-flex items-center gap-1 bg-[#8B6E43] px-3 py-1.5 text-[11px] font-semibold text-white"
                       >
                         <Plus className="h-3 w-3" />
-                        {selectedSection.type === 'offers' ? 'إضافة عرض' : 'إضافة عنصر'}
+                        {selectedSection.type === 'offers'
+                          ? 'إضافة عرض'
+                          : selectedSection.type === 'supplements_showcase'
+                          ? 'إضافة مكمل'
+                          : 'إضافة عنصر'}
                       </button>
                     </div>
 
@@ -1039,6 +1096,8 @@ export function TabPageBuilder({
                             <span className="font-bold text-[#8B6E43]">
                               {selectedSection.type === 'offers'
                                 ? `عرض #${i + 1}`
+                                : selectedSection.type === 'supplements_showcase'
+                                ? `مكمل #${i + 1}`
                                 : `عنصر #${i + 1}`}
                             </span>
                             <button
@@ -1051,10 +1110,11 @@ export function TabPageBuilder({
                             </button>
                           </div>
 
-                          {selectedSection.type === 'offers' && (
+                          {(selectedSection.type === 'offers' ||
+                            selectedSection.type === 'supplements_showcase') && (
                             <div>
                               <label className="mb-0.5 block font-semibold">
-                                ربط العرض بصفحة المنتج (/product/:id)
+                                ربط البطاقة بصفحة المنتج (/product/:id)
                               </label>
                               <select
                                 value={item.productId || ''}
@@ -1096,6 +1156,7 @@ export function TabPageBuilder({
                           />
 
                           {(selectedSection.type === 'offers' ||
+                            selectedSection.type === 'supplements_showcase' ||
                             selectedSection.type === 'journal') && (
                             <div className="grid grid-cols-2 gap-2">
                               <input
@@ -1103,6 +1164,8 @@ export function TabPageBuilder({
                                 placeholder={
                                   selectedSection.type === 'offers'
                                     ? 'الوسم (مثال: خصم 25%)'
+                                    : selectedSection.type === 'supplements_showcase'
+                                    ? 'التركيز / الميزة (مثال: 5000 ملغ كولاجين)'
                                     : 'التاريخ (مثال: 14 ماي 2026)'
                                 }
                                 value={
@@ -1122,7 +1185,7 @@ export function TabPageBuilder({
                               />
                               <input
                                 type="text"
-                                placeholder="عنوان فرعي"
+                                placeholder="عنوان فرعي (مثال: 60 كبسولة)"
                                 value={item.subtitle || ''}
                                 onChange={(e) =>
                                   updateItemInSelected(item.id, { subtitle: e.target.value })
@@ -1132,11 +1195,24 @@ export function TabPageBuilder({
                             </div>
                           )}
 
-                          {selectedSection.type === 'offers' && (
+                          {selectedSection.type === 'supplements_showcase' && (
+                            <input
+                              type="text"
+                              placeholder="الجرعة أو الملاحظة (مثال: جرعة الصباح: مكيال واحد)"
+                              value={item.badge || ''}
+                              onChange={(e) =>
+                                updateItemInSelected(item.id, { badge: e.target.value })
+                              }
+                              className="w-full border border-[#E5DDD0] bg-white px-2.5 py-1.5"
+                            />
+                          )}
+
+                          {(selectedSection.type === 'offers' ||
+                            selectedSection.type === 'supplements_showcase') && (
                             <div className="grid grid-cols-3 gap-2">
                               <div>
                                 <label className="block text-[10px] text-[#6C645B]">
-                                  سعر العرض
+                                  السعر
                                 </label>
                                 <input
                                   type="number"
@@ -1168,7 +1244,12 @@ export function TabPageBuilder({
                                 <label className="block text-[10px] text-[#6C645B]">نص الزر</label>
                                 <input
                                   type="text"
-                                  value={item.ctaLabel || 'عرض تفاصيل العرض'}
+                                  value={
+                                    item.ctaLabel ||
+                                    (selectedSection.type === 'supplements_showcase'
+                                      ? 'عرض تفاصيل المكمل'
+                                      : 'عرض تفاصيل العرض')
+                                  }
                                   onChange={(e) =>
                                     updateItemInSelected(item.id, { ctaLabel: e.target.value })
                                   }
@@ -1216,6 +1297,7 @@ export function TabPageBuilder({
                             )}
 
                           {(selectedSection.type === 'offers' ||
+                            selectedSection.type === 'supplements_showcase' ||
                             selectedSection.type === 'testimonials' ||
                             selectedSection.type === 'journal' ||
                             selectedSection.type === 'instagram_strip') && (

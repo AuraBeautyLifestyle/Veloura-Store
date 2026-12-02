@@ -1,5 +1,6 @@
 import { Download, Edit3, Printer, Search, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { adminFetch } from '../../lib/adminFetch';
 import { pushOrderToFirestore } from '../../lib/firebase';
 import { ORDER_STATUSES, type OrderStatus, type StoreOrder } from '../../types/store';
 import {
@@ -44,7 +45,7 @@ export function TabOrders({
   const handleStatusChange = async (order: StoreOrder, status: OrderStatus) => {
     setBusyId(order.id);
     try {
-      const res = await fetch(`/api/admin/orders/${order.id}`, {
+      const res = await adminFetch(`/api/admin/orders/${order.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
@@ -61,7 +62,7 @@ export function TabOrders({
 
   const handleBulkApply = async () => {
     if (selectedIds.length === 0) return;
-    const res = await fetch('/api/admin/orders/bulk-status', {
+    const res = await adminFetch('/api/admin/orders/bulk-status', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ids: selectedIds, status: bulkStatus }),
@@ -75,7 +76,7 @@ export function TabOrders({
 
   const handleSaveEdit = async () => {
     if (!editingOrder) return;
-    const res = await fetch(`/api/admin/orders/${editingOrder.id}`, {
+    const res = await adminFetch(`/api/admin/orders/${editingOrder.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -96,7 +97,7 @@ export function TabOrders({
   };
 
   const handleDelete = async (order: StoreOrder) => {
-    const res = await fetch(`/api/admin/orders/${order.id}`, { method: 'DELETE' });
+    const res = await adminFetch(`/api/admin/orders/${order.id}`, { method: 'DELETE' });
     const json = (await res.json()) as { orders?: StoreOrder[] };
     if (res.ok && json.orders) {
       onUpdate({ orders: json.orders });

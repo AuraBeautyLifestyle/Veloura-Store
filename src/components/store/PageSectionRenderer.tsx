@@ -18,12 +18,15 @@ import {
   Tag,
   Truck,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  BIOTIN_IMAGE,
   CLEANSER_IMAGE,
+  COLLAGEN_IMAGE,
   CREAM_IMAGE,
   HAIR_ELIXIR_IMAGE,
   HERO_BANNER_IMAGE,
+  OMEGA_ARGAN_IMAGE,
   SERUM_IMAGE,
   SPF_IMAGE,
 } from '../../data/seedStore';
@@ -31,6 +34,7 @@ import { useStore } from '../../lib/storeContext';
 import {
   PRODUCT_CATEGORIES,
   type PageSection,
+  type PageSectionItem,
   type ProductCategory,
 } from '../../types/store';
 import { ProductCard } from './ProductCard';
@@ -74,11 +78,20 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [quickCat, setQuickCat] = useState<
-    'الكل' | 'السيرومات' | 'ترطيب البشرة' | 'العناية بالجسم'
+    'الكل' | 'المكملات الغذائية' | 'السيرومات' | 'ترطيب البشرة' | 'العناية بالجسم'
   >('الكل');
   const [featuredQty, setFeaturedQty] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory>('الكل');
   const [sortBy, setSortBy] = useState<'featured' | 'price_asc' | 'price_desc'>('featured');
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const cat = (event as CustomEvent<ProductCategory>).detail;
+      if (cat) setSelectedCategory(cat);
+    };
+    window.addEventListener('veloura:filter-category', handler);
+    return () => window.removeEventListener('veloura:filter-category', handler);
+  }, []);
 
   const allVisible = useMemo(() => products.filter((p) => p.visible), [products]);
 
@@ -275,10 +288,6 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                       <span className="absolute top-3 right-3 bg-[#1E1C1A] px-3 py-1 text-[11px] font-bold tracking-wide text-[#F4EBD9]">
                         {badgeText}
                       </span>
-
-                      <span className="absolute bottom-3 left-3 bg-[#FAF8F4]/92 px-2.5 py-1 text-[10px] font-semibold text-[#1E1C1A] backdrop-blur-xs">
-                        شحن مجاني 100%
-                      </span>
                     </button>
 
                     {/* Offer Details Body */}
@@ -342,6 +351,210 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                             </button>
                           )}
                         </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    case 'supplements_showcase': {
+      const supplementCatalog = allVisible.filter((p) => p.category === 'المكملات الغذائية');
+      const items: PageSectionItem[] =
+        section.items && section.items.length > 0
+          ? section.items
+          : supplementCatalog.map((prod, idx) => ({
+              id: prod.id,
+              title: prod.name,
+              subtitle: prod.sizeLabel || prod.brand,
+              image:
+                prod.image ||
+                [COLLAGEN_IMAGE, BIOTIN_IMAGE, OMEGA_ARGAN_IMAGE][idx % 3],
+              productId: prod.id,
+              offerPrice: prod.price,
+              originalPrice: prod.compareAtPrice,
+              ctaLabel: 'التفاصيل',
+            }));
+
+      const darkCanvas = section.backgroundTone === 'dark';
+      const surfaceClass = darkCanvas
+        ? 'bg-[#1E1C1A] text-[#FAF6EE] border-[#2E2923]'
+        : section.backgroundTone === 'white'
+        ? 'bg-white text-[#1E1C1A] border-[#ECE3D3]'
+        : section.backgroundTone === 'sand'
+        ? 'bg-[#F2EAE0] text-[#1E1C1A] border-[#E4D8C6]'
+        : 'bg-[#FAF6EE] text-[#1E1C1A] border-[#ECE3D3]';
+
+      return (
+        <section className={`${surfaceClass} border-y py-14 sm:py-20`}>
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            {/* Minimalist Editorial Header */}
+            <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8B6E43]">
+                  {section.subtitle || 'الجمال من الداخل'}
+                </p>
+                <h2
+                  className={`font-heading mt-1.5 text-2xl font-bold leading-snug sm:text-3xl [text-wrap:balance] ${
+                    darkCanvas ? 'text-[#FAF5EC]' : 'text-[#1E1C1A]'
+                  }`}
+                >
+                  {section.title || 'مكملات VELOURA الغذائية'}
+                </h2>
+                {section.body && (
+                  <p
+                    className={`mt-2 max-w-xl text-xs leading-relaxed sm:text-sm ${
+                      darkCanvas ? 'text-[#C8BEB0]' : 'text-[#6C645B]'
+                    }`}
+                  >
+                    {section.body}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(
+                    new CustomEvent<ProductCategory>('veloura:filter-category', {
+                      detail: 'المكملات الغذائية',
+                    })
+                  );
+                  navigate(section.ctaUrl || '#catalog');
+                }}
+                className={`inline-flex shrink-0 items-center gap-2 border-b pb-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  darkCanvas
+                    ? 'border-[#E3CCA6] text-[#E3CCA6] hover:border-white hover:text-white'
+                    : 'border-[#1E1C1A] text-[#1E1C1A] hover:border-[#8B6E43] hover:text-[#8B6E43]'
+                }`}
+              >
+                <span>{section.ctaLabel || 'تصفحي الكل'}</span>
+                <ArrowLeft className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {/* Clean 3-Column Gallery Grid */}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {items.map((item, idx) => {
+                const linkedProduct =
+                  products.find((p) => p.id === item.productId) || supplementCatalog[idx];
+                const displayImage =
+                  item.image ||
+                  linkedProduct?.image ||
+                  [COLLAGEN_IMAGE, BIOTIN_IMAGE, OMEGA_ARGAN_IMAGE][idx % 3];
+                const price =
+                  typeof item.offerPrice === 'number' && item.offerPrice > 0
+                    ? item.offerPrice
+                    : linkedProduct?.price || 0;
+                const compareAt =
+                  typeof item.originalPrice === 'number' && item.originalPrice > 0
+                    ? item.originalPrice
+                    : linkedProduct?.compareAtPrice || 0;
+                const detailUrl = item.productId
+                  ? `/product/${item.productId}`
+                  : linkedProduct
+                  ? `/product/${linkedProduct.id}`
+                  : '#catalog';
+                const kicker = item.subtitle || item.tag || linkedProduct?.sizeLabel;
+
+                return (
+                  <article
+                    key={item.id}
+                    className={`group flex flex-col border transition-all duration-300 hover:-translate-y-0.5 ${
+                      darkCanvas
+                        ? 'border-[#332C24] bg-[#25201B] hover:border-[#C8A670]'
+                        : 'border-[#EAE0CF] bg-white hover:border-[#C5AF8B]'
+                    }`}
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F7F3EB]">
+                      <button
+                        type="button"
+                        onClick={() => navigate(detailUrl)}
+                        className="block h-full w-full focus-visible:outline-2 focus-visible:outline-[#8B6E43]"
+                      >
+                        <img
+                          src={displayImage}
+                          alt={item.title}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                      </button>
+
+                      {linkedProduct && (
+                        <button
+                          type="button"
+                          onClick={() => addToCart(linkedProduct.id, 1, true)}
+                          aria-label={`أضيفي ${item.title} إلى السلة`}
+                          className="absolute inset-x-0 bottom-0 flex h-9 items-center justify-center gap-1.5 bg-[#E3CCA6]/95 text-[11px] font-semibold text-[#1E1C1A] opacity-100 transition-all duration-200 hover:bg-[#1E1C1A] hover:text-white lg:translate-y-full lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100"
+                        >
+                          <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          <span>أضيفي للسلة</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div>
+                        {kicker && (
+                          <p className="truncate text-[11px] font-medium text-[#8B6E43]">
+                            {kicker}
+                          </p>
+                        )}
+                        <h3
+                          className={`font-heading mt-1 text-base font-bold leading-snug line-clamp-1 ${
+                            darkCanvas ? 'text-[#FAF5EC]' : 'text-[#1E1C1A]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => navigate(detailUrl)}
+                            className="text-right transition-colors hover:text-[#8B6E43]"
+                          >
+                            {item.title}
+                          </button>
+                        </h3>
+                      </div>
+
+                      <div
+                        className={`mt-4 flex items-center justify-between gap-3 border-t pt-3.5 ${
+                          darkCanvas ? 'border-[#332C24]' : 'border-[#F1EAE0]'
+                        }`}
+                      >
+                        {price > 0 ? (
+                          <div className="flex items-baseline gap-2">
+                            <span
+                              className={`tabular-nums-dh text-base font-bold ${
+                                darkCanvas ? 'text-[#FAF5EC]' : 'text-[#1E1C1A]'
+                              }`}
+                            >
+                              {price} {settings.currency}
+                            </span>
+                            {compareAt > price && (
+                              <span className="tabular-nums-dh text-xs text-[#8C8276] line-through">
+                                {compareAt} {settings.currency}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span />
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => navigate(detailUrl)}
+                          className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                            darkCanvas
+                              ? 'text-[#E3CCA6] hover:text-white'
+                              : 'text-[#1E1C1A] hover:text-[#8B6E43]'
+                          }`}
+                        >
+                          <span>{item.ctaLabel || 'التفاصيل'}</span>
+                          <ArrowLeft className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -562,7 +775,7 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F4]/92 via-transparent to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                   <p className="text-[10px] font-semibold tracking-wider text-[#8B6E43]">
-                    إصدار مميز · شحن مجاني
+                    إصدار مميز · {settings.storeName}
                   </p>
                   <h3 className="mt-1 font-heading text-base sm:text-lg font-bold text-[#1E1C1A] underline decoration-[#8B6E43] underline-offset-4">
                     {p2.name}
@@ -645,16 +858,21 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                       {section.ctaLabel || 'عرض الكل'}
                     </button>
                   </div>
-                  <p className="text-[10px] font-medium tracking-wider text-[#F3ECE0]">
-                    شحن مجاني 100% لجميع المدن المغربية · الدفع عند الاستلام
-                  </p>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col justify-between lg:col-span-7">
               <div className="mb-5 flex flex-wrap items-center gap-4 sm:gap-5 border-b border-[#EFEAE0] pb-3">
-                {(['الكل', 'السيرومات', 'ترطيب البشرة', 'العناية بالجسم'] as const).map((cat) => (
+                {(
+                  [
+                    'الكل',
+                    'المكملات الغذائية',
+                    'السيرومات',
+                    'ترطيب البشرة',
+                    'العناية بالجسم',
+                  ] as const
+                ).map((cat) => (
                   <button
                     key={cat}
                     type="button"
@@ -703,8 +921,7 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                         ))}
                       </div>
                       <p className="tabular-nums-dh mt-1 text-xs font-semibold text-[#1E1C1A]">
-                        {prod.price} {settings.currency}{' '}
-                        <span className="font-normal text-[10px] text-[#8B6E43]">· شحن مجاني</span>
+                        {prod.price} {settings.currency}
                       </p>
                     </div>
                   </div>
@@ -816,13 +1033,13 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                 }}
                 className="mt-3 w-full bg-[#1E1C1A] py-3 text-xs font-semibold text-white transition-opacity hover:opacity-90"
               >
-                {section.ctaLabel || 'اشتري الآن — شحن مجاني 100%'}
+                {section.ctaLabel || 'اشتري الآن'}
               </button>
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#F3ECE0] pt-4 text-[11px] text-[#6C645B]">
                 <span className="inline-flex items-center gap-1.5 text-[#1E1C1A]">
                   <Truck className="h-3.5 w-3.5 text-[#8B6E43]" />
-                  شحن مجاني لجميع المدن المغربية
+                  توصيل سريع خلال 24-48 ساعة
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[#1E1C1A]">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#8B6E43]" />
@@ -969,7 +1186,7 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                 subtitle: 'ترطيب عميق · لجميع أنواع البشرة',
                 title: 'كريم عضوي ناعم لتجديد حيوية الوجه واليدين',
                 description:
-                  'تركيبة مخملية سريعة الامتصاص تمنحك ملمساً حريرياً مع شحن مجاني 100% لجميع مدن المملكة.',
+                  'تركيبة مخملية سريعة الامتصاص غنية بالسيراميد وزيت التين الشوكي تمنح بشرتك نعومة حريرية.',
                 image: CREAM_IMAGE,
                 ctaLabel: 'اقرئي المزيد',
                 ctaUrl: '/shipping',
@@ -1060,7 +1277,7 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                 </h3>
                 <p className="mt-1 text-xs text-[#6C645B]">
                   {section.body ||
-                    'تألقي بروتينك اليومي مع منتجات VELOURA واستمتعي بشحن مجاني لكل طلباتك.'}
+                    'تألقي بروتينك اليومي وشاركينا لحظات عنايتك مع تشكيلة VELOURA.'}
                 </p>
               </div>
 

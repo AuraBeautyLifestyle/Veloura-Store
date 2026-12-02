@@ -1,5 +1,6 @@
 import { Save, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { adminFetch } from '../../lib/adminFetch';
 import { pushSettingsToFirestore } from '../../lib/firebase';
 import type { StoreSettings } from '../../types/store';
 import { uploadImageToServer, type AdminDashboardState } from './adminTypes';
@@ -46,7 +47,7 @@ export function TabStoreSettings({
     setSaving(true);
     setNotice(null);
     try {
-      const res = await fetch('/api/admin/settings', {
+      const res = await adminFetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),

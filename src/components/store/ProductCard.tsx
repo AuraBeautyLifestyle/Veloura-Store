@@ -9,7 +9,6 @@ export function ProductCard({ product }: { product: StoreProduct }) {
 
   const isLiked = wishlistIds.includes(product.id);
   const inStock = !settings.trackInventory || product.stock > 0;
-  const isFreeShipping = settings.freeShippingThreshold <= 0 || settings.shippingFee <= 0;
   const savingsPct =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
@@ -113,10 +112,6 @@ export function ProductCard({ product }: { product: StoreProduct }) {
             </span>
           )}
         </div>
-
-        {isFreeShipping && (
-          <p className="mt-0.5 text-[10px] font-medium text-[#8B6E43]">شحن مجاني</p>
-        )}
       </div>
     </article>
   );

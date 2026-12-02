@@ -5,6 +5,8 @@ import type { AdminRole } from '../src/types/store.ts';
 import { storeDb } from './storage.ts';
 
 export const SESSION_COOKIE_NAME = 'lilac_admin_session';
+export const ADMIN_SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+export const ADMIN_SESSION_MAX_AGE_SECONDS = 24 * 60 * 60; // 86400s
 
 const RUNTIME_SECRET = crypto.randomBytes(32).toString('hex');
 
@@ -35,6 +37,10 @@ export function timingSafeEqualStrings(a: string, b: string): boolean {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
+function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
 export interface AdminSessionPayload {
   actor: string;
   email: string;
@@ -42,10 +48,13 @@ export interface AdminSessionPayload {
   exp: number;
 }
 
-export function signSessionToken(payload: Omit<AdminSessionPayload, 'exp'>): string {
+export function signSessionToken(
+  payload: Omit<AdminSessionPayload, 'exp'>,
+  expiresAt = Date.now() + ADMIN_SESSION_TTL_MS
+): string {
   const fullPayload: AdminSessionPayload = {
     ...payload,
-    exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    exp: expiresAt,
   };
   const encoded = Buffer.from(JSON.stringify(fullPayload), 'utf8').toString('base64url');
   const signature = crypto
@@ -55,11 +64,58 @@ export function signSessionToken(payload: Omit<AdminSessionPayload, 'exp'>): str
   return `${encoded}.${signature}`;
 }
 
+export function createAdminSession(payload: Omit<AdminSessionPayload, 'exp'>): {
+  token: string;
+  expiresAt: number;
+} {
+  const now = Date.now();
+  const expiresAt = now + ADMIN_SESSION_TTL_MS;
+  const token = signSessionToken(payload, expiresAt);
+  const tokenHash = hashSessionToken(token);
+
+  const existing = storeDb.getAdminSessions();
+  storeDb.saveAdminSessions([
+    ...existing,
+    {
+      id: `sess-${now}-${crypto.randomBytes(4).toString('hex')}`,
+      tokenHash,
+      actor: payload.actor,
+      email: payload.email,
+      role: payload.role,
+      createdAt: now,
+      expiresAt,
+      revoked: false,
+    },
+  ]);
+
+  return { token, expiresAt };
+}
+
 export function verifySessionToken(token: string | undefined): AdminSessionPayload | null {
   if (!token || !token.includes('.')) return null;
   const [encoded, signature] = token.split('.');
   if (!encoded || !signature) return null;
 
+  const tokenHash = hashSessionToken(token);
+  const storedSessions = storeDb.getAdminSessions();
+  const stored = storedSessions.find((s) => timingSafeEqualStrings(s.tokenHash, tokenHash));
+
+  if (stored) {
+    if (stored.revoked || stored.expiresAt <= Date.now()) {
+      return null;
+    }
+    if (!['super_admin', 'manager', 'editor'].includes(stored.role)) {
+      return null;
+    }
+    return {
+      actor: stored.actor,
+      email: stored.email,
+      role: stored.role,
+      exp: stored.expiresAt,
+    };
+  }
+
+  // Fallback HMAC check for stateless/ephemeral edge runtimes
   const expectedSig = crypto
     .createHmac('sha256', getSessionSecret())
     .update(encoded)
@@ -69,7 +125,7 @@ export function verifySessionToken(token: string | undefined): AdminSessionPaylo
 
   try {
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as AdminSessionPayload;
-    if (!parsed || typeof parsed.exp !== 'number' || parsed.exp < Date.now()) {
+    if (!parsed || typeof parsed.exp !== 'number' || parsed.exp <= Date.now()) {
       return null;
     }
     if (!['super_admin', 'manager', 'editor'].includes(parsed.role)) {
@@ -90,24 +146,64 @@ export function parseCookieHeader(cookieHeader: string | undefined): Record<stri
     const key = part.slice(0, idx).trim();
     const val = part.slice(idx + 1).trim();
     if (key) {
-      result[key] = decodeURIComponent(val);
+      try {
+        result[key] = decodeURIComponent(val);
+      } catch {
+        result[key] = val;
+      }
     }
   }
   return result;
 }
 
-export function setSessionCookie(res: Response, token: string): void {
-  res.setHeader(
-    'Set-Cookie',
-    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=604800`
-  );
+export function isHttpsRequest(req: Request): boolean {
+  if (req.secure) return true;
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
+  return forwardedProto.split(',')[0].trim() === 'https';
 }
 
-export function clearSessionCookie(res: Response): void {
-  res.setHeader(
-    'Set-Cookie',
-    `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`
+export function setSessionCookie(
+  req: Request,
+  res: Response,
+  token: string,
+  expiresAt = Date.now() + ADMIN_SESSION_TTL_MS
+): void {
+  const expiresUtc = new Date(expiresAt).toUTCString();
+  const baseAttrs = `Path=/; HttpOnly; Max-Age=${ADMIN_SESSION_MAX_AGE_SECONDS}; Expires=${expiresUtc}`;
+  const attrs = isHttpsRequest(req)
+    ? `${baseAttrs}; Secure; SameSite=None; Partitioned`
+    : `${baseAttrs}; SameSite=Lax`;
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; ${attrs}`);
+}
+
+export function clearSessionCookie(req: Request, res: Response): void {
+  const baseAttrs = 'Path=/; HttpOnly; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  const attrs = isHttpsRequest(req)
+    ? `${baseAttrs}; Secure; SameSite=None; Partitioned`
+    : `${baseAttrs}; SameSite=Lax`;
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE_NAME}=; ${attrs}`);
+}
+
+export function revokeSessionFromRequest(req: Request): void {
+  const cookies = parseCookieHeader(req.headers.cookie);
+  const cookieToken = cookies[SESSION_COOKIE_NAME];
+  const authHeader = req.headers.authorization;
+  const bearerToken =
+    authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
+
+  const hashesToRevoke = [cookieToken, bearerToken]
+    .filter((t): t is string => Boolean(t && t.includes('.')))
+    .map((t) => hashSessionToken(t));
+
+  if (hashesToRevoke.length === 0) return;
+
+  const sessions = storeDb.getAdminSessions();
+  const updated = sessions.map((s) =>
+    hashesToRevoke.some((h) => timingSafeEqualStrings(s.tokenHash, h))
+      ? { ...s, revoked: true }
+      : s
   );
+  storeDb.saveAdminSessions(updated);
 }
 
 export function verifyRequestOrigin(req: Request): boolean {
@@ -142,7 +238,7 @@ export function getAdminSessionFromRequest(req: Request): AdminSessionPayload | 
   const authHeader = req.headers.authorization;
   const bearerToken =
     authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
-  return verifySessionToken(cookieToken || bearerToken);
+  return verifySessionToken(cookieToken) || verifySessionToken(bearerToken);
 }
 
 export function requireAdminRole(allowedRoles?: AdminRole[]) {
@@ -183,7 +279,8 @@ export function verifyPasscodeOrHash(passcode: string): boolean {
 }
 
 export async function verifyGoogleIdTokenForAdmin(
-  idToken: string
+  idToken: string,
+  options?: { enforceRecentLogin24h?: boolean }
 ): Promise<{ email: string; name: string; role: AdminRole } | null> {
   const apiKey = firebaseConfig.apiKey;
   if (!apiKey || !idToken) return null;
@@ -199,10 +296,22 @@ export async function verifyGoogleIdTokenForAdmin(
   if (!response.ok) return null;
 
   const data = (await response.json()) as {
-    users?: Array<{ email?: string; emailVerified?: boolean; displayName?: string }>;
+    users?: Array<{
+      email?: string;
+      emailVerified?: boolean;
+      displayName?: string;
+      lastLoginAt?: string;
+    }>;
   };
   const user = data.users?.[0];
   if (!user?.email || !user.emailVerified) return null;
+
+  if (options?.enforceRecentLogin24h && user.lastLoginAt) {
+    const lastLoginMs = Number(user.lastLoginAt);
+    if (Number.isFinite(lastLoginMs) && Date.now() - lastLoginMs > ADMIN_SESSION_TTL_MS) {
+      return null;
+    }
+  }
 
   const normalizedEmail = user.email.trim().toLowerCase();
   const admins = storeDb.getAdmins();

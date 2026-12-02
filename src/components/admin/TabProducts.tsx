@@ -1,6 +1,7 @@
 import { Edit3, Eye, EyeOff, Plus, Sparkles, Star, Trash2, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { SERUM_IMAGE } from '../../data/seedStore';
+import { adminFetch } from '../../lib/adminFetch';
 import { deleteProductFromFirestore, pushProductToFirestore } from '../../lib/firebase';
 import { PRODUCT_CATEGORIES, type StoreProduct } from '../../types/store';
 import { readFileAsDataUrl, uploadImageToServer, type AdminDashboardState } from './adminTypes';
@@ -86,7 +87,7 @@ export function TabProducts({
     setAiBusy(true);
     setStatusMsg(null);
     try {
-      const res = await fetch('/api/ai/analyze-product', {
+      const res = await adminFetch('/api/ai/analyze-product', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes: aiNotes, imageDataUrl: aiImageDataUrl }),
@@ -142,7 +143,7 @@ export function TabProducts({
     try {
       const isEdit = Boolean(editing.id);
       const url = isEdit ? `/api/admin/products/${editing.id}` : '/api/admin/products';
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editing),
@@ -162,7 +163,7 @@ export function TabProducts({
     product: StoreProduct,
     field: 'visible' | 'featured' | 'showOnHome'
   ) => {
-    const res = await fetch(`/api/admin/products/${product.id}`, {
+    const res = await adminFetch(`/api/admin/products/${product.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ [field]: !product[field] }),
@@ -175,7 +176,7 @@ export function TabProducts({
   };
 
   const handleDelete = async (product: StoreProduct) => {
-    const res = await fetch(`/api/admin/products/${product.id}`, { method: 'DELETE' });
+    const res = await adminFetch(`/api/admin/products/${product.id}`, { method: 'DELETE' });
     const json = (await res.json()) as { products?: StoreProduct[] };
     if (res.ok && json.products) {
       onUpdate({ products: json.products });

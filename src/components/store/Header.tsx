@@ -20,7 +20,7 @@ export function Header() {
     { label: 'الرئيسية', path: '/' },
     { label: 'من نحن', path: '/about' },
     { label: 'المتجر', path: '/#catalog' },
-    { label: 'الشحن المجاني', path: '/shipping' },
+    { label: 'الشحن والتوصيل', path: '/shipping' },
     { label: 'تواصلي معنا', path: '/contact' },
     ...customPages
       .filter((p) => p.published)

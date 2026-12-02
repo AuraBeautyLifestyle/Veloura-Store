@@ -12,6 +12,8 @@ import type { CustomPage, StoreProduct, StoreSettings } from '../types/store';
 import {
   flushPendingFirestoreQueue,
   loadPublicStorefrontFromFirestore,
+  pushProductLikeToFirestore,
+  pushVisitorStatToFirestore,
 } from './firebase';
 
 export interface CartEntry {
@@ -251,25 +253,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [wishlistIds]);
 
-  // Anonymous visitor tracking per route change (skip /admin)
+  // Anonymous real visitor tracking per route change (skip /admin)
   useEffect(() => {
     if (currentPath.startsWith('/admin')) return;
     const visitorId = getOrCreateVisitorId();
     const width = window.innerWidth;
     const device: 'desktop' | 'mobile' | 'tablet' =
       width < 640 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop';
+    const visitId = `vis-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
     void fetch('/api/visitors', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        id: visitId,
         visitorId,
-        city: 'الدار البيضاء',
-        country: 'المغرب',
         device,
         page: currentPath,
       }),
-    }).catch(() => undefined);
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { visit?: { id: string; visitorId: string; city: string; country: string; device: 'desktop' | 'mobile' | 'tablet'; page: string; createdAt: string } } | null) => {
+        if (json?.visit) {
+          void pushVisitorStatToFirestore(json.visit);
+        }
+      })
+      .catch(() => undefined);
   }, [currentPath]);
 
   const navigate = useCallback((path: string) => {
@@ -339,11 +348,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }));
       showToast(nextLiked ? 'أُضيف إلى المفضلة' : 'أُزيل من المفضلة');
 
+      const likeEvt = {
+        id: `like-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        productId,
+        visitorId,
+        createdAt: new Date().toISOString(),
+      };
+
       void fetch('/api/likes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId, visitorId, liked: nextLiked }),
       }).catch(() => undefined);
+
+      if (nextLiked) {
+        void pushProductLikeToFirestore(likeEvt);
+      }
     },
     [wishlistIds, showToast]
   );

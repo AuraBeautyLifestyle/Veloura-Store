@@ -132,6 +132,20 @@ export function TabDashboard({ data }: { data: AdminDashboardState }) {
     return map;
   }, [filteredVisitors]);
 
+  const uniqueVisitorsCount = useMemo(
+    () => new Set(filteredVisitors.map((v) => v.visitorId)).size,
+    [filteredVisitors]
+  );
+
+  const topPages = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const v of filteredVisitors) {
+      const p = v.page || '/';
+      map[p] = (map[p] || 0) + 1;
+    }
+    return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  }, [filteredVisitors]);
+
   const handleExportCsv = () => {
     downloadCsv(
       `lilac-dashboard-${range}.csv`,
@@ -213,11 +227,14 @@ export function TabDashboard({ data }: { data: AdminDashboardState }) {
 
         <div className="border border-[#E5DDD0] bg-white p-4">
           <div className="flex items-center justify-between text-xs text-[#6C645B]">
-            <span>زيارات المتجر</span>
+            <span>زيارات المتجر (الفعلية)</span>
             <Eye className="h-4 w-4 text-[#8B6E43]" />
           </div>
           <p className="tabular-nums-dh mt-2 text-2xl font-bold text-[#1E1C1A]">
-            {filteredVisitors.length}
+            {filteredVisitors.length}{' '}
+            <span className="text-xs font-normal text-[#6C645B]">
+              ({uniqueVisitorsCount} زائر فريد)
+            </span>
           </p>
         </div>
 
@@ -329,6 +346,24 @@ export function TabDashboard({ data }: { data: AdminDashboardState }) {
                   <span className="tabular-nums-dh font-semibold text-[#1E1C1A]">{qty} قطعة</span>
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="border border-[#E5DDD0] bg-white p-5">
+            <h2 className="font-heading text-sm font-bold">أكثر الصفحات مشاهدة</h2>
+            <div className="mt-3 space-y-2 text-xs">
+              {topPages.length === 0 ? (
+                <p className="text-[#6C645B]">لا توجد زيارات مسجلة بعد.</p>
+              ) : (
+                topPages.map(([pg, views]) => (
+                  <div key={pg} className="flex items-center justify-between border-b border-[#F4EBD9] pb-1.5">
+                    <span dir="ltr" className="truncate font-mono text-[11px] text-[#1E1C1A]">
+                      {pg}
+                    </span>
+                    <span className="tabular-nums-dh font-bold">{views}</span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

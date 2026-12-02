@@ -16,10 +16,10 @@ export function Footer() {
 
   return (
     <footer className="border-t border-[#E5DDD0] bg-[#F3ECE0] text-[#1E1C1A]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-8 sm:gap-10 md:grid-cols-12">
           {/* Column 1: VELOURA Brand Bio */}
-          <div className="md:col-span-4">
+          <div className="col-span-2 md:col-span-4">
             <h2 className="font-heading text-2xl font-bold tracking-[0.14em] text-[#1E1C1A]">
               {settings.storeName}
             </h2>
@@ -40,7 +40,7 @@ export function Footer() {
           </div>
 
           {/* Column 2: About */}
-          <div className="md:col-span-2">
+          <div className="col-span-1 md:col-span-2">
             <h3 className="font-heading text-xs font-bold tracking-wider text-[#1E1C1A]">
               عن {settings.storeName}
             </h3>
@@ -81,7 +81,7 @@ export function Footer() {
           </div>
 
           {/* Column 3: Help & Policies */}
-          <div className="md:col-span-3">
+          <div className="col-span-1 md:col-span-3">
             <h3 className="font-heading text-xs font-bold tracking-wider text-[#1E1C1A]">
               خدمة العميلات والسياسات
             </h3>
@@ -146,7 +146,7 @@ export function Footer() {
           </div>
 
           {/* Column 4: Newsletter + Socials (matching screenshot right column) */}
-          <div className="md:col-span-3">
+          <div className="col-span-2 md:col-span-3">
             <h3 className="font-heading text-xs font-bold tracking-wider text-[#1E1C1A]">
               النشرة البريدية والعروض
             </h3>

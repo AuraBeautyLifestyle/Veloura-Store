@@ -73,16 +73,16 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           type="button"
           disabled={!inStock}
           onClick={() => addToCart(product.id, 1, true)}
-          className="absolute inset-x-0 bottom-0 flex h-10 items-center justify-center gap-2 bg-[#E3CCA6]/95 text-xs font-semibold text-[#1E1C1A] opacity-100 transition-all duration-200 hover:bg-[#1E1C1A] hover:text-white disabled:cursor-not-allowed disabled:bg-[#E5DDD0] disabled:text-[#6C645B] lg:translate-y-full lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100"
+          className="absolute inset-x-0 bottom-0 flex h-8 sm:h-10 items-center justify-center gap-1.5 sm:gap-2 bg-[#E3CCA6]/95 text-[11px] sm:text-xs font-semibold text-[#1E1C1A] opacity-100 transition-all duration-200 hover:bg-[#1E1C1A] hover:text-white disabled:cursor-not-allowed disabled:bg-[#E5DDD0] disabled:text-[#6C645B] lg:translate-y-full lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100"
         >
           <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.6} />
-          <span>{inStock ? 'أضيفي إلى السلة' : 'غير متوفر'}</span>
+          <span>{inStock ? 'أضيفي للسلة' : 'غير متوفر'}</span>
         </button>
       </div>
 
       {/* Centered Clean Editorial Product Details (exact screenshot layout) */}
-      <div className="px-2 pt-3.5 text-center">
-        <h3 className="font-heading text-sm font-medium leading-snug text-[#1E1C1A]">
+      <div className="px-1 sm:px-2 pt-2.5 sm:pt-3.5 text-center">
+        <h3 className="font-heading text-xs sm:text-sm font-medium leading-snug text-[#1E1C1A] line-clamp-2">
           <button
             type="button"
             onClick={() => navigate(`/product/${product.id}`)}
@@ -92,23 +92,23 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           </button>
         </h3>
 
-        <div className="mt-1.5 flex items-center justify-center gap-0.5 text-[#D99B38]">
+        <div className="mt-1 flex items-center justify-center gap-0.5 text-[#D99B38]">
           {Array.from({ length: 5 }).map((_, i) => (
             <Star
               key={i}
-              className={`h-3 w-3 ${
+              className={`h-2.5 w-2.5 sm:h-3 sm:w-3 ${
                 i < Math.round(product.rating) ? 'fill-current' : 'text-[#DFD4C1]'
               }`}
             />
           ))}
         </div>
 
-        <div className="mt-1.5 flex items-baseline justify-center gap-2">
-          <span className="tabular-nums-dh text-sm font-semibold text-[#1E1C1A]">
+        <div className="mt-1 flex items-baseline justify-center gap-1.5 sm:gap-2">
+          <span className="tabular-nums-dh text-xs sm:text-sm font-semibold text-[#1E1C1A]">
             {product.price} {settings.currency}
           </span>
           {product.compareAtPrice && product.compareAtPrice > product.price && (
-            <span className="tabular-nums-dh text-xs text-[#8C8276] line-through">
+            <span className="tabular-nums-dh text-[11px] sm:text-xs text-[#8C8276] line-through">
               {product.compareAtPrice} {settings.currency}
             </span>
           )}

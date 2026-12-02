@@ -19,6 +19,7 @@ import {
   getPendingSyncCount,
   logoutGoogleWorkspace,
   signInWithGoogleWorkspace,
+  subscribeAuthenticatedAnalytics,
   subscribeAuthenticatedOrders,
   subscribeFirebaseAuthUser,
   syncStorefrontSnapshotToFirestore,
@@ -94,10 +95,10 @@ export function AdminPortal() {
     void loadAuthAndDashboard();
   }, [loadAuthAndDashboard]);
 
-  // Firestore real-time listener when authenticated with Google Cloud
+  // Firestore real-time listeners when authenticated with Google Cloud
   useEffect(() => {
     if (!authStatus?.authenticated || !dashboard) return;
-    const unsub = subscribeAuthenticatedOrders((fsOrders) => {
+    const unsubOrders = subscribeAuthenticatedOrders((fsOrders) => {
       setDashboard((prev) => {
         if (!prev) return prev;
         const map = new Map(prev.orders.map((o) => [o.id, o]));
@@ -115,10 +116,43 @@ export function AdminPortal() {
         };
       });
     });
+
+    const unsubAnalytics = subscribeAuthenticatedAnalytics(
+      (fsVisitors) => {
+        setDashboard((prev) => {
+          if (!prev) return prev;
+          const map = new Map(prev.visitors.map((v) => [v.id, v]));
+          for (const v of fsVisitors) {
+            map.set(v.id, v);
+          }
+          return {
+            ...prev,
+            visitors: Array.from(map.values()).sort(
+              (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            ),
+          };
+        });
+      },
+      (fsLikes) => {
+        setDashboard((prev) => {
+          if (!prev) return prev;
+          const map = new Map(prev.likes.map((l) => [l.id, l]));
+          for (const l of fsLikes) {
+            map.set(l.id, l);
+          }
+          return {
+            ...prev,
+            likes: Array.from(map.values()),
+          };
+        });
+      }
+    );
+
     return () => {
-      unsub?.();
+      unsubOrders?.();
+      unsubAnalytics?.();
     };
-  }, [authStatus?.authenticated, Boolean(dashboard)]);
+  }, [authStatus?.authenticated, Boolean(dashboard), cloudEmail]);
 
   // Track Firebase Google Cloud Auth state
   useEffect(() => {

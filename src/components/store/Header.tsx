@@ -29,11 +29,11 @@ export function Header() {
   ];
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[#EFEAE0] bg-white/95 backdrop-blur-sm">
+    <header className="no-print sticky top-0 z-40 border-b border-white/45 bg-[#FAF8F4]/72 backdrop-blur-md shadow-[0_8px_28px_rgba(30,28,26,0.08)] transition-all">
       {/* Use explicit LTR column placement so Logo sits cleanly on the LEFT and minimalist Shopping Bag + Icons sit on the RIGHT, matching the reference screenshot */}
       <div
         dir="ltr"
-        className="mx-auto flex h-[70px] max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-[62px] sm:h-[70px] max-w-7xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6 lg:px-8"
       >
         {/* LEFT ZONE: Brand Wordmark / Logo (other side from RTL default, matching screenshot left) */}
         <div className="flex items-center gap-3 shrink-0">
@@ -135,7 +135,10 @@ export function Header() {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div dir="rtl" className="border-t border-[#ECE4D5] bg-[#FAF8F4] px-4 py-4 md:hidden">
+        <div
+          dir="rtl"
+          className="border-t border-white/50 bg-[#FAF8F4]/92 px-4 py-4 backdrop-blur-lg shadow-[0_14px_30px_rgba(30,28,26,0.1)] md:hidden"
+        >
           <nav className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <button

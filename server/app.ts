@@ -271,9 +271,10 @@ export function createApp() {
     res.json({ ok: true });
   });
 
-  // Track Anonymous Visitor Telemetry
+  // Track Anonymous Visitor Telemetry (Real Geo + Device)
   app.post('/api/visitors', (req, res) => {
     const body = req.body as {
+      id?: string;
       visitorId?: string;
       city?: string;
       country?: string;
@@ -285,20 +286,59 @@ export function createApp() {
       res.status(400).json({ error: 'visitorId required' });
       return;
     }
+
+    const ua = String(req.headers['user-agent'] || '').toLowerCase();
+    const detectedDevice: 'desktop' | 'mobile' | 'tablet' =
+      /ipad|tablet|playbook|silk/.test(ua)
+        ? 'tablet'
+        : /mobile|iphone|ipod|android|blackberry|opera mini|iemobile/.test(ua)
+        ? 'mobile'
+        : 'desktop';
+
     const device: 'desktop' | 'mobile' | 'tablet' =
-      body.device === 'mobile' || body.device === 'tablet' ? body.device : 'desktop';
-    const visitors = storeDb.getVisitors();
-    visitors.push({
-      id: `vis-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      body.device === 'mobile' || body.device === 'tablet' || body.device === 'desktop'
+        ? body.device
+        : detectedDevice;
+
+    const headerCity = decodeURIComponent(
+      String(
+        req.headers['x-appengine-city'] ||
+          req.headers['x-vercel-ip-city'] ||
+          req.headers['cf-ipcity'] ||
+          ''
+      )
+    ).trim();
+
+    const headerCountry = decodeURIComponent(
+      String(
+        req.headers['x-appengine-country'] ||
+          req.headers['x-vercel-ip-country'] ||
+          req.headers['cf-ipcountry'] ||
+          ''
+      )
+    ).trim();
+
+    const city = String(body.city || headerCity || 'غير محدد').slice(0, 80);
+    const country = String(body.country || headerCountry || 'غير محدد').slice(0, 80);
+    const visitId =
+      body.id && /^[a-zA-Z0-9_-]{4,128}$/.test(body.id)
+        ? body.id
+        : `vis-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    const visit = {
+      id: visitId,
       visitorId,
-      city: String(body.city || 'الدار البيضاء').slice(0, 80),
-      country: String(body.country || 'المغرب').slice(0, 80),
+      city,
+      country,
       device,
       page: String(body.page || '/').slice(0, 200),
       createdAt: new Date().toISOString(),
-    });
+    };
+
+    const visitors = storeDb.getVisitors();
+    visitors.push(visit);
     storeDb.saveVisitors(visitors);
-    res.json({ ok: true });
+    res.json({ ok: true, visit });
   });
 
   // ==================== ADMIN AUTH ====================

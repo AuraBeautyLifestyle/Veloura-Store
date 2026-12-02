@@ -108,9 +108,9 @@ export function StorefrontHome() {
 
       {/* Band 5: Asymmetrical 2-Row "New & Trending Products" Bento Grid (exact screenshot composition) */}
       {trendingProducts.length >= 5 && (
-        <section className="bg-white py-14 sm:py-16">
+        <section className="bg-white py-10 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-9 text-center">
+            <div className="mb-7 sm:mb-9 text-center">
               <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8B6E43]">
                 الأكثر اختياراً
               </p>
@@ -119,7 +119,7 @@ export function StorefrontHome() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-2">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-2">
               {/* Top Small Image Tile 1 */}
               <button
                 type="button"
@@ -130,9 +130,9 @@ export function StorefrontHome() {
                   src={trendingProducts[0].image}
                   alt={trendingProducts[0].name}
                   referrerPolicy="no-referrer"
-                  className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  className="h-36 sm:h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
-                <div className="bg-gradient-to-t from-[#FAF8F4] via-[#FAF8F4]/90 to-transparent p-4">
+                <div className="bg-gradient-to-t from-[#FAF8F4] via-[#FAF8F4]/90 to-transparent p-3 sm:p-4">
                   <p className="text-[10px] font-semibold tracking-wider text-[#8B6E43]">
                     {trendingProducts[0].category}
                   </p>
@@ -155,26 +155,26 @@ export function StorefrontHome() {
                   src={trendingProducts[1].image}
                   alt={trendingProducts[1].name}
                   referrerPolicy="no-referrer"
-                  className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  className="h-36 sm:h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
-                <div className="bg-gradient-to-t from-[#FAF8F4] via-[#FAF8F4]/90 to-transparent p-4">
+                <div className="bg-gradient-to-t from-[#FAF8F4] via-[#FAF8F4]/90 to-transparent p-3 sm:p-4">
                   <p className="text-[10px] font-semibold tracking-wider text-[#8B6E43]">
                     {trendingProducts[1].category}
                   </p>
-                  <h3 className="mt-0.5 font-heading text-sm font-bold text-[#1E1C1A] underline decoration-[#D4BA90] underline-offset-4">
+                  <h3 className="mt-0.5 font-heading text-xs sm:text-sm font-bold text-[#1E1C1A] underline decoration-[#D4BA90] underline-offset-4">
                     {trendingProducts[1].name}
                   </h3>
-                  <p className="mt-1 text-[11px] text-[#6C645B] line-clamp-1">
+                  <p className="mt-1 hidden sm:block text-[11px] text-[#6C645B] line-clamp-1">
                     {trendingProducts[1].shortDescription}
                   </p>
                 </div>
               </button>
 
-              {/* Tall 2-Row Featured Editorial Card (matching right side of screenshot Band 5) */}
+              {/* Tall 2-Row Featured Editorial Card */}
               <button
                 type="button"
                 onClick={() => navigate(`/product/${trendingProducts[2].id}`)}
-                className="group relative min-h-[280px] overflow-hidden bg-[#F4EFE6] text-right lg:col-span-6 lg:row-span-2"
+                className="col-span-2 group relative min-h-[240px] sm:min-h-[280px] overflow-hidden bg-[#F4EFE6] text-right lg:col-span-6 lg:row-span-2"
               >
                 <img
                   src={trendingProducts[2].image}
@@ -183,11 +183,11 @@ export function StorefrontHome() {
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F4]/92 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6">
+                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                   <p className="text-[10px] font-semibold tracking-wider text-[#8B6E43]">
                     إصدار مميز · شحن مجاني
                   </p>
-                  <h3 className="mt-1 font-heading text-lg font-bold text-[#1E1C1A] underline decoration-[#8B6E43] underline-offset-4">
+                  <h3 className="mt-1 font-heading text-base sm:text-lg font-bold text-[#1E1C1A] underline decoration-[#8B6E43] underline-offset-4">
                     {trendingProducts[2].name}
                   </h3>
                 </div>
@@ -197,15 +197,15 @@ export function StorefrontHome() {
               <button
                 type="button"
                 onClick={() => navigate(`/product/${trendingProducts[3].id}`)}
-                className="flex flex-col justify-end bg-[#FAF8F4] p-6 text-right transition-colors hover:bg-[#F3ECE0] lg:col-span-3"
+                className="flex flex-col justify-end bg-[#FAF8F4] p-4 sm:p-6 text-right transition-colors hover:bg-[#F3ECE0] lg:col-span-3"
               >
                 <p className="text-[10px] font-semibold tracking-wider text-[#8B6E43]">
                   نباتي · {trendingProducts[3].category}
                 </p>
-                <h3 className="mt-1 font-heading text-base font-bold text-[#1E1C1A] underline decoration-[#D4BA90] underline-offset-4">
+                <h3 className="mt-1 font-heading text-sm sm:text-base font-bold text-[#1E1C1A] underline decoration-[#D4BA90] underline-offset-4">
                   {trendingProducts[3].name}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#6C645B] line-clamp-2">
+                <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-[#6C645B] line-clamp-2">
                   {trendingProducts[3].shortDescription}
                 </p>
               </button>
@@ -214,15 +214,15 @@ export function StorefrontHome() {
               <button
                 type="button"
                 onClick={() => navigate(`/product/${trendingProducts[4].id}`)}
-                className="flex flex-col justify-end bg-[#FAF8F4] p-6 text-right transition-colors hover:bg-[#F3ECE0] lg:col-span-3"
+                className="flex flex-col justify-end bg-[#FAF8F4] p-4 sm:p-6 text-right transition-colors hover:bg-[#F3ECE0] lg:col-span-3"
               >
                 <p className="text-[10px] font-semibold tracking-wider text-[#8B6E43]">
                   خالٍ من الكيماويات · {trendingProducts[4].category}
                 </p>
-                <h3 className="mt-1 font-heading text-base font-bold text-[#1E1C1A] underline decoration-[#D4BA90] underline-offset-4">
+                <h3 className="mt-1 font-heading text-sm sm:text-base font-bold text-[#1E1C1A] underline decoration-[#D4BA90] underline-offset-4">
                   {trendingProducts[4].name}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#6C645B] line-clamp-2">
+                <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-[#6C645B] line-clamp-2">
                   {trendingProducts[4].shortDescription}
                 </p>
               </button>
@@ -232,15 +232,15 @@ export function StorefrontHome() {
       )}
 
       {/* Band 6: Slim Warm Sand Promo Ticker Strip (matching Screenshot Band 6) */}
-      <div className="bg-[#EDE4D5] py-2.5 text-center text-[11px] font-semibold tracking-[0.14em] text-[#4C4238]">
+      <div className="bg-[#EDE4D5] px-3 py-2.5 text-center text-[10px] sm:text-[11px] font-semibold tracking-[0.1em] sm:tracking-[0.14em] text-[#4C4238]">
         شحن مجاني 100% لجميع الطلبات · الدفع عند الاستلام · VELOURA · شحن مجاني لجميع المدن
       </div>
 
       {/* Band 7: 4-Column Minimalist Studio Showcase (exact match to Screenshot Band 7) */}
       {studioShowcase.length > 0 && (
-        <section className="bg-white py-14 sm:py-16">
+        <section className="bg-white py-11 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-9 text-center">
+            <div className="mb-7 sm:mb-9 text-center">
               <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8B6E43]">
                 الأكثر طلباً
               </p>
@@ -249,7 +249,7 @@ export function StorefrontHome() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
               {studioShowcase.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -477,11 +477,11 @@ export function StorefrontHome() {
         </section>
       )}
 
-      {/* Band 11: Editorial Brand Wordmark Row (matching Screenshot Typography Logos) */}
-      <section className="bg-white py-10">
+      {/* Band 11: Editorial Brand Wordmark Row */}
+      <section className="bg-white py-8 sm:py-10">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div
-            className="grid grid-cols-2 items-center gap-6 text-center text-lg tracking-[0.2em] text-[#5C5349] sm:grid-cols-3 lg:grid-cols-6"
+            className="grid grid-cols-3 items-center gap-4 text-center text-sm sm:text-lg tracking-[0.16em] text-[#5C5349] lg:grid-cols-6"
             style={{ fontFamily: "'Cormorant Garamond', 'IBM Plex Sans Arabic', serif" }}
           >
             <span className="font-semibold">VELOURA</span>
@@ -495,9 +495,9 @@ export function StorefrontHome() {
       </section>
 
       {/* Complete 9-Category Filterable Storefront Catalog (#catalog) */}
-      <section id="catalog" className="border-t border-[#EFEAE0] bg-white py-14 sm:py-16">
+      <section id="catalog" className="border-t border-[#EFEAE0] bg-white py-11 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-5 border-b border-[#EFEAE0] pb-5 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#EFEAE0] pb-5 md:flex-row md:items-end">
             <div>
               <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8B6E43]">
                 متجر VELOURA
@@ -524,7 +524,7 @@ export function StorefrontHome() {
             </div>
           </div>
 
-          <div className="mt-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+          <div className="mt-5 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
             {PRODUCT_CATEGORIES.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -532,7 +532,7 @@ export function StorefrontHome() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`shrink-0 px-4 py-2 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 px-3.5 sm:px-4 py-2 text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-[#1E1C1A] text-white'
                       : 'bg-[#FAF8F4] text-[#4C4238] hover:bg-[#EDE4D5]'
@@ -551,7 +551,7 @@ export function StorefrontHome() {
               </p>
             </div>
           ) : (
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-7 grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
               {visibleProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -611,11 +611,11 @@ export function StorefrontHome() {
         </div>
       </section>
 
-      {/* Band 14: Instagram Tag Visual Strip right above Footer (exact match to Screenshot Bottom Strip) */}
-      <section className="border-t border-[#EFEAE0] bg-white py-12">
+      {/* Band 14: Instagram Tag Visual Strip right above Footer */}
+      <section className="border-t border-[#EFEAE0] bg-white py-10 sm:py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 items-center gap-4 md:grid-cols-7">
-            <div className="col-span-2 text-center md:col-span-3 md:order-2 px-4">
+          <div className="grid grid-cols-4 items-center gap-3 md:grid-cols-7 md:gap-4">
+            <div className="col-span-4 mb-2 text-center md:col-span-3 md:order-2 md:mb-0 md:px-4">
               <p className="text-[10px] font-semibold tracking-[0.16em] text-[#8B6E43]">
                 @VELOURA.MAROC
               </p>
@@ -627,7 +627,7 @@ export function StorefrontHome() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 md:col-span-2 md:order-1">
+            <div className="col-span-2 grid grid-cols-2 gap-2.5 sm:gap-3 md:col-span-2 md:order-1">
               {IG_GALLERY.slice(0, 2).map((img, i) => (
                 <button
                   key={i}
@@ -645,7 +645,7 @@ export function StorefrontHome() {
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 md:col-span-2 md:order-3">
+            <div className="col-span-2 grid grid-cols-2 gap-2.5 sm:gap-3 md:col-span-2 md:order-3">
               {IG_GALLERY.slice(2, 4).map((img, i) => (
                 <button
                   key={i}

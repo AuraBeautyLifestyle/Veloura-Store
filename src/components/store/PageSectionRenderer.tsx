@@ -68,54 +68,42 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
     case 'brand_hero': {
       return (
         <>
-          <section className="relative overflow-hidden bg-[#F4EFE6] text-[#1E1C1A]">
-            {/* Mobile-first editorial order: Image on top, Title & Details beneath */}
+          <section className="relative flex min-h-[430px] items-center overflow-hidden bg-[#F4EFE6] text-[#1E1C1A] sm:min-h-[500px] lg:min-h-[550px]">
+            {/* Full-Bleed Edge-to-Edge Editorial Campaign Image on ALL viewports (Mobile, Tablet, Desktop) */}
             {section.image && (
-              <div className="block w-full lg:hidden">
+              <div className="pointer-events-none absolute inset-0">
                 <img
                   src={section.image}
                   alt={section.title}
                   referrerPolicy="no-referrer"
-                  className="h-[290px] w-full object-cover sm:h-[380px]"
+                  className="h-full w-full object-cover object-left sm:object-center lg:object-left"
                 />
+                {/* Soft cream gradient scrim on right text side so overlaid text stays crystal-clear on mobile & desktop */}
+                <div className="absolute inset-0 bg-gradient-to-l from-[#F6F1E8]/94 via-[#F6F1E8]/76 to-[#F6F1E8]/28 lg:from-[#F6F1E8]/95 lg:via-[#F6F1E8]/72 lg:to-transparent" />
               </div>
             )}
 
-            {/* Desktop Full-Bleed Edge-to-Edge Editorial Campaign Image */}
-            {section.image && (
-              <div className="pointer-events-none absolute inset-0 hidden lg:block">
-                <img
-                  src={section.image}
-                  alt={section.title}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-left"
-                />
-                {/* Soft cream gradient scrim on right text side matching reference screenshot Band 1 */}
-                <div className="absolute inset-0 bg-gradient-to-l from-[#F6F1E8]/95 via-[#F6F1E8]/72 to-transparent" />
-              </div>
-            )}
-
-            <div className="relative mx-auto flex max-w-7xl items-center px-5 py-11 sm:px-8 lg:min-h-[540px] lg:py-20">
-              <div className="max-w-lg">
+            <div className="relative mx-auto flex w-full max-w-7xl items-center px-5 py-12 sm:px-8 lg:py-20">
+              <div className="max-w-[295px] sm:max-w-lg">
                 {section.subtitle && (
-                  <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8B6E43]">
+                  <p className="text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] text-[#8B6E43]">
                     {section.subtitle}
                   </p>
                 )}
-                <h1 className="font-heading mt-3 text-3xl font-bold leading-[1.2] text-[#1E1C1A] sm:text-4xl lg:text-[42px]">
+                <h1 className="font-heading mt-2.5 text-2xl font-bold leading-[1.24] text-[#1E1C1A] sm:mt-3 sm:text-4xl lg:text-[42px]">
                   {section.title}
                 </h1>
                 {section.body && (
-                  <p className="mt-4 max-w-md text-sm leading-relaxed text-[#5C5349]">
+                  <p className="mt-3 max-w-md text-xs leading-relaxed text-[#4C4238] sm:mt-4 sm:text-sm sm:text-[#5C5349]">
                     {section.body}
                   </p>
                 )}
                 {section.ctaLabel && (
-                  <div className="mt-7">
+                  <div className="mt-6 sm:mt-7">
                     <button
                       type="button"
                       onClick={() => navigate(section.ctaUrl || '#catalog')}
-                      className="inline-flex min-h-[44px] items-center justify-center bg-[#E3CCA6] px-8 py-3 text-xs font-bold tracking-wider text-[#1E1C1A] transition-colors hover:bg-[#1E1C1A] hover:text-white"
+                      className="inline-flex min-h-[42px] sm:min-h-[44px] items-center justify-center bg-[#E3CCA6] px-6 sm:px-8 py-2.5 sm:py-3 text-xs font-bold tracking-wider text-[#1E1C1A] shadow-sm transition-colors hover:bg-[#1E1C1A] hover:text-white"
                     >
                       {section.ctaLabel}
                     </button>
@@ -127,11 +115,11 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
 
           {/* Attached 3-Column Trust Ribbon matching Screenshot Band 2 with delicate hairline rule */}
           {section.type === 'hero' && (
-            <section className="relative bg-[#EDE4D5] py-5">
+            <section className="relative bg-[#EDE4D5] py-4 sm:py-5">
               <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-px -translate-y-1/2 bg-[#DACDBA] sm:block" />
               <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-3 sm:gap-8">
-                  <div className="flex items-center justify-center gap-3 bg-[#EDE4D5] px-4 py-1">
+                <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3 sm:gap-8">
+                  <div className="flex items-center justify-start sm:justify-center gap-3 bg-[#EDE4D5] px-2 sm:px-4 py-1">
                     <Truck className="h-5 w-5 shrink-0 text-[#4C4238]" strokeWidth={1.3} />
                     <div>
                       <p className="text-[10px] font-semibold tracking-wider text-[#8B6E43]">
@@ -142,7 +130,7 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-center gap-3 bg-[#EDE4D5] px-4 py-1">
+                  <div className="flex items-center justify-start sm:justify-center gap-3 bg-[#EDE4D5] px-2 sm:px-4 py-1">
                     <Headset className="h-5 w-5 shrink-0 text-[#4C4238]" strokeWidth={1.3} />
                     <div>
                       <p className="text-[10px] font-semibold tracking-wider text-[#8B6E43]">
@@ -153,7 +141,7 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-center gap-3 bg-[#EDE4D5] px-4 py-1">
+                  <div className="flex items-center justify-start sm:justify-center gap-3 bg-[#EDE4D5] px-2 sm:px-4 py-1">
                     <PackageCheck
                       className="h-5 w-5 shrink-0 text-[#4C4238]"
                       strokeWidth={1.3}
@@ -178,9 +166,9 @@ export function PageSectionRenderer({ section }: { section: PageSection }) {
     case 'features_icons': {
       const items = section.items || [];
       return (
-        <section className="bg-white py-14 sm:py-16">
+        <section className="bg-white py-10 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-6 sm:gap-10 lg:grid-cols-4">
               {items.map((item, idx) => (
                 <div key={item.id} className="text-center">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center">

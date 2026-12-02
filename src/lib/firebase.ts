@@ -21,7 +21,14 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import type { CustomPage, StoreOrder, StoreProduct, StoreSettings } from '../types/store';
+import type {
+  CustomPage,
+  ProductLikeEvent,
+  StoreOrder,
+  StoreProduct,
+  StoreSettings,
+  VisitorStatEvent,
+} from '../types/store';
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 const dbId = (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId;
@@ -466,6 +473,38 @@ export async function pushOrderToFirestore(order: StoreOrder): Promise<void> {
   });
 }
 
+export async function pushProductLikeToFirestore(like: {
+  id: string;
+  productId: string;
+  visitorId: string;
+  createdAt: string;
+}): Promise<void> {
+  try {
+    await setDoc(doc(db, 'productLikes', like.id), {
+      productId: like.productId,
+      visitorId: like.visitorId,
+      createdAt: like.createdAt,
+    });
+  } catch {
+    // Silent non-blocking public telemetry failure
+  }
+}
+
+export async function pushVisitorStatToFirestore(visit: VisitorStatEvent): Promise<void> {
+  try {
+    await setDoc(doc(db, 'visitorStats', visit.id), {
+      visitorId: visit.visitorId,
+      city: visit.city,
+      country: visit.country,
+      device: visit.device,
+      page: visit.page,
+      createdAt: visit.createdAt,
+    });
+  } catch {
+    // Silent non-blocking public telemetry failure
+  }
+}
+
 export function subscribeAuthenticatedOrders(
   onOrdersUpdate: (orders: StoreOrder[]) => void
 ): Unsubscribe | null {
@@ -477,12 +516,49 @@ export function subscribeAuthenticatedOrders(
       snap.forEach((docSnap) => {
         list.push(docSnap.data() as StoreOrder);
       });
-      if (list.length > 0) {
-        onOrdersUpdate(list);
-      }
+      onOrdersUpdate(list);
     },
     (error) => {
       handleFirestoreError(error, OperationType.LIST, 'orders');
     }
   );
+}
+
+export function subscribeAuthenticatedAnalytics(
+  onVisitorsUpdate: (visitors: VisitorStatEvent[]) => void,
+  onLikesUpdate: (likes: ProductLikeEvent[]) => void
+): Unsubscribe | null {
+  if (!auth.currentUser) return null;
+  const unsubVisitors = onSnapshot(
+    collection(db, 'visitorStats'),
+    (snap) => {
+      const list: VisitorStatEvent[] = [];
+      snap.forEach((docSnap) => {
+        const d = docSnap.data() as Omit<VisitorStatEvent, 'id'>;
+        list.push({ ...d, id: docSnap.id });
+      });
+      onVisitorsUpdate(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, 'visitorStats');
+    }
+  );
+  const unsubLikes = onSnapshot(
+    collection(db, 'productLikes'),
+    (snap) => {
+      const list: ProductLikeEvent[] = [];
+      snap.forEach((docSnap) => {
+        const d = docSnap.data() as Omit<ProductLikeEvent, 'id'>;
+        list.push({ ...d, id: docSnap.id });
+      });
+      onLikesUpdate(list);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, 'productLikes');
+    }
+  );
+  return () => {
+    unsubVisitors();
+    unsubLikes();
+  };
 }

@@ -1,0 +1,279 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          (request.auth.token.email is string && request.auth.token.email == 'mac.apps.1990@gmail.com')
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+          'storeName',
+          'tagline',
+          'currency',
+          'freeShippingThreshold',
+          'shippingFee',
+          'acceptOrders',
+          'trackInventory',
+          'updatedAt'
+        ])
+        && data.storeName is string && data.storeName.size() >= 2 && data.storeName.size() <= 100
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 200
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 12
+        && data.freeShippingThreshold is number && data.freeShippingThreshold >= 0
+        && data.shippingFee is number && data.shippingFee >= 0
+        && data.acceptOrders is bool
+        && data.trackInventory is bool
+        && data.updatedAt is string && data.updatedAt.size() >= 8 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'brand',
+          'category',
+          'price',
+          'stock',
+          'visible',
+          'image',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.price is number && data.price >= 0 && data.price <= 100000
+        && data.stock is number && data.stock >= 0 && data.stock <= 100000
+        && data.visible is bool
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 2000
+        && data.updatedAt is string && data.updatedAt.size() >= 8 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidOrderCreate(data) {
+      return data.keys().hasAll([
+          'id',
+          'orderNumber',
+          'customerName',
+          'phone',
+          'city',
+          'address',
+          'status',
+          'subtotal',
+          'shippingFee',
+          'total',
+          'items',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'orderNumber',
+          'customerName',
+          'phone',
+          'city',
+          'address',
+          'notes',
+          'status',
+          'subtotal',
+          'shippingFee',
+          'total',
+          'items',
+          'source',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 40
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 25
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.address is string && data.address.size() >= 4 && data.address.size() <= 300
+        && data.status == 'قيد الانتظار'
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 500000
+        && data.shippingFee is number && data.shippingFee >= 0 && data.shippingFee <= 5000
+        && data.total is number && data.total >= 0 && data.total <= 505000
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && data.items[0] is map
+        && data.createdAt is string && data.createdAt.size() >= 8 && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() >= 8 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidOrderUpdate(data) {
+      return data.keys().hasAll([
+          'id',
+          'orderNumber',
+          'customerName',
+          'phone',
+          'city',
+          'address',
+          'status',
+          'subtotal',
+          'shippingFee',
+          'total',
+          'items',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.status is string && data.status.size() >= 2 && data.status.size() <= 60
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 25
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.address is string && data.address.size() >= 4 && data.address.size() <= 300
+        && data.total is number && data.total >= 0 && data.total <= 505000
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && data.items[0] is map
+        && data.updatedAt is string && data.updatedAt.size() >= 8 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidProductLike(data) {
+      return data.keys().hasAll(['productId', 'visitorId', 'createdAt'])
+        && data.keys().hasOnly(['productId', 'visitorId', 'createdAt'])
+        && isValidId(data.productId)
+        && isValidId(data.visitorId)
+        && data.createdAt is string && data.createdAt.size() >= 8 && data.createdAt.size() <= 64;
+    }
+
+    function isValidVisitorStat(data) {
+      return data.keys().hasAll(['visitorId', 'city', 'country', 'device', 'page', 'createdAt'])
+        && data.keys().hasOnly(['visitorId', 'city', 'country', 'device', 'page', 'createdAt'])
+        && isValidId(data.visitorId)
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 80
+        && data.device in ['desktop', 'mobile', 'tablet']
+        && data.page is string && data.page.size() >= 1 && data.page.size() <= 200
+        && data.createdAt is string && data.createdAt.size() >= 8 && data.createdAt.size() <= 64;
+    }
+
+    function isValidCustomPage(data) {
+      return data.keys().hasAll(['slug', 'title', 'published', 'sections', 'updatedAt'])
+        && isValidId(data.slug)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.published is bool
+        && data.sections is list && data.sections.size() <= 40
+        && data.updatedAt is string && data.updatedAt.size() >= 8 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actor', 'role', 'action', 'createdAt'])
+        && data.keys().hasOnly(['actor', 'role', 'action', 'details', 'createdAt'])
+        && data.actor is string && data.actor.size() >= 1 && data.actor.size() <= 120
+        && data.role in ['super_admin', 'manager', 'editor']
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 140
+        && data.createdAt is string && data.createdAt.size() >= 8 && data.createdAt.size() <= 64;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'role', 'updatedAt'])
+        && data.email is string && data.email.size() >= 4 && data.email.size() <= 160
+        && data.role in ['super_admin', 'manager', 'editor']
+        && data.updatedAt is string && data.updatedAt.size() >= 8 && data.updatedAt.size() <= 64;
+    }
+
+    // Connection health check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Store settings & published storefront configuration
+    match /storeSettings/{settingsId} {
+      allow get: if isValidId(settingsId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(settingsId) && isValidStoreSettings(incoming());
+      allow delete: if isAdmin() && isValidId(settingsId);
+    }
+
+    // Product catalog: public read of visible products, admin CRUD
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().visible == true || isAdmin());
+      allow list: if existing().visible == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // COD Customer Orders (PII strictly restricted to admin reads)
+    match /orders/{orderId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(orderId) && isValidOrderCreate(incoming());
+      allow update: if isAdmin() && isValidId(orderId) && isValidOrderUpdate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName',
+          'phone',
+          'city',
+          'address',
+          'notes',
+          'status',
+          'subtotal',
+          'shippingFee',
+          'total',
+          'items',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Product likes for wishlist analytics
+    match /productLikes/{likeId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(likeId) && isValidProductLike(incoming());
+      allow delete: if isAdmin() && isValidId(likeId);
+    }
+
+    // Anonymous visitor tracking (PII-free, read restricted to admin)
+    match /visitorStats/{visitId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(visitId) && isValidVisitorStat(incoming());
+      allow update, delete: if isAdmin() && isValidId(visitId);
+    }
+
+    // Dynamic custom pages
+    match /customPages/{pageId} {
+      allow get: if isValidId(pageId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(pageId) && isValidCustomPage(incoming());
+      allow delete: if isAdmin() && isValidId(pageId);
+    }
+
+    // Security audit logs
+    match /auditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming());
+    }
+
+    // Authorized admin role documents
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isSignedIn() && adminId == request.auth.uid));
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(adminId) && isValidAdminUser(incoming());
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}

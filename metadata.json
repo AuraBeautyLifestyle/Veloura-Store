@@ -1,0 +1,8 @@
+{
+  "name": "Lilac Maroc Beauty Store",
+  "description": "متجر ليلاك المغربي لمستحضرات التجميل والعناية بالبشرة والشعر والجسم مع لوحة تحكم إدارية ومزامنة سحابية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,341 @@
+[
+  {
+    "id": "prod-argan-serum",
+    "name": "سيروم الأركان وزهر النارنج للإشراقة الذهبية",
+    "brand": "VELOURA",
+    "category": "السيرومات",
+    "price": 229,
+    "compareAtPrice": 290,
+    "stock": 42,
+    "rating": 4.9,
+    "reviewCount": 148,
+    "visible": true,
+    "featured": true,
+    "showOnHome": true,
+    "image": "/src/assets/images/product_argan_serum_1796160199887.jpg",
+    "gallery": [
+      "/src/assets/images/product_argan_serum_1796160199887.jpg",
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "/src/assets/images/product_hydra_cream_1796160202377.jpg"
+    ],
+    "shortDescription": "سيروم مركز بفيتامين C وزيت الأركان البكر لتوحيد اللون وتجديد إشراقة البشرة.",
+    "description": "تركيبة فاخرة سريعة الامتصاص تجمع بين زيت الأركان العضوي المعصور على البارد وخلاصة زهر النارنج المراكشي مع فيتامين E لتغذية عميقة وحماية مضادة للأكسدة.",
+    "benefits": [
+      "يفتح البقع الداكنة ويوحد لون البشرة تدريجياً",
+      "يرطب الطبقات العميقة دون سد المسام",
+      "يقلل مظهر الخطوط الدقيقة ويمنح مرونة فورية"
+    ],
+    "ingredients": [
+      "زيت الأركان المغربي البكر (Argania Spinosa)",
+      "زيت زهر النارنج الطبيعي (Neroli Essential Oil)",
+      "فيتامين C المستقر + فيتامين E",
+      "سكوالان نباتي خفيف"
+    ],
+    "howToUse": "ضعي 3 إلى 4 قطرات على بشرة نظيفة ورطبة صباحاً ومساءً ودلكي بلطف بحركات دائرية لأعلى.",
+    "skinType": "جميع أنواع البشرة خاصة الباهتة والجافة",
+    "sizeLabel": "30 مل",
+    "relatedIds": [
+      "prod-hydra-cream",
+      "prod-rose-cleanser",
+      "prod-spf-fluid"
+    ],
+    "createdAt": "2026-10-01T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  },
+  {
+    "id": "prod-rose-cleanser",
+    "name": "غسول الورد المغربي اللطيف لتنقية البشرة",
+    "brand": "VELOURA",
+    "category": "تنظيف البشرة",
+    "price": 149,
+    "compareAtPrice": 185,
+    "stock": 56,
+    "rating": 4.8,
+    "reviewCount": 94,
+    "visible": true,
+    "featured": true,
+    "showOnHome": true,
+    "image": "/src/assets/images/product_rose_cleanser_1796160201649.jpg",
+    "gallery": [
+      "/src/assets/images/product_rose_cleanser_1796160201649.jpg",
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "/src/assets/images/product_argan_serum_1796160199887.jpg"
+    ],
+    "shortDescription": "منظف حريري بخلاصة ورد دادس وحمض الهيالورونيك ينظف المسام دون جفاف.",
+    "description": "ينقي البشرة من الشوائب وبقايا المكياج وواقي الشمس بلطف تام مع الحفاظ على التوازن الحمضي الطبيعي للبشرة بفضل ماء ورد قلعة مكونة المقطر.",
+    "benefits": [
+      "يزيل الأوساخ والدهون الزائدة دون شدّ البشرة",
+      "يهدئ الاحمرار والتهيج بفضل خلاصة الورد والبابونج",
+      "خالي تماماً من السلفات والبارابين والكحول"
+    ],
+    "ingredients": [
+      "ماء الورد الدمشقي المقطر من دادس",
+      "حمض الهيالورونيك المهدئ",
+      "خلاصة الألوفيرا والبانثينول B5"
+    ],
+    "howToUse": "دلكي ضغطتين على وجه مبلل لمدة 40 ثانية ثم اشطفي بماء فاتر صباحاً ومساءً.",
+    "skinType": "البشرة الحساسة، العادية والمختلطة",
+    "sizeLabel": "200 مل",
+    "relatedIds": [
+      "prod-hydra-cream",
+      "prod-argan-serum",
+      "prod-spf-fluid"
+    ],
+    "createdAt": "2026-10-03T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  },
+  {
+    "id": "prod-hydra-cream",
+    "name": "كريم أورا المخملي للترطيب العميق والحماية",
+    "brand": "VELOURA",
+    "category": "ترطيب البشرة",
+    "price": 189,
+    "compareAtPrice": 240,
+    "stock": 34,
+    "rating": 4.9,
+    "reviewCount": 112,
+    "visible": true,
+    "featured": true,
+    "showOnHome": true,
+    "image": "/src/assets/images/product_hydra_cream_1796160202377.jpg",
+    "gallery": [
+      "/src/assets/images/product_hydra_cream_1796160202377.jpg",
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "/src/assets/images/product_rose_cleanser_1796160201649.jpg"
+    ],
+    "shortDescription": "كريم غني بالسيراميد وزبدة الشيا يحبس الرطوبة لمدة 24 ساعة بملمس حريري.",
+    "description": "كريم ترطيب يومي يعيد ترميم حاجز البشرة الضعيف، غني بالسيراميد النباتي وزبدة الشيا المكررة وزيت التين الشوكي المغربي لتترك البشرة ناعمة وممتلئة.",
+    "benefits": [
+      "ترطيب مستمر طوال اليوم مع ملمس غير دهني",
+      "يعيد بناء حاجز البشرة ويحمي من الجفاف الشتوي",
+      "يجهز البشرة بشكل مثالي قبل المكياج"
+    ],
+    "ingredients": [
+      "مركب السيراميد 3 و 6",
+      "زيت بذور التين الشوكي المغربي",
+      "زبدة الشيا والنياسيناميد 2%"
+    ],
+    "howToUse": "تؤخذ كمية بحجم حبة اللوز وتوزع على الوجه والرقبة بعد السيروم صباحاً ومساءً.",
+    "skinType": "البشرة الجافة، العادية والمجهدة",
+    "sizeLabel": "50 مل",
+    "relatedIds": [
+      "prod-argan-serum",
+      "prod-rose-cleanser",
+      "prod-night-balm"
+    ],
+    "createdAt": "2026-10-05T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  },
+  {
+    "id": "prod-hair-elixir",
+    "name": "إكسير الشعر النباتي بالأركان وإكليل الجبل",
+    "brand": "AURORA BOTANICS",
+    "category": "العناية بالشعر",
+    "price": 195,
+    "compareAtPrice": 250,
+    "stock": 29,
+    "rating": 4.9,
+    "reviewCount": 87,
+    "visible": true,
+    "featured": true,
+    "showOnHome": true,
+    "image": "/src/assets/images/product_hair_elixir_1796160201977.jpg",
+    "gallery": [
+      "/src/assets/images/product_hair_elixir_1796160201977.jpg",
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "/src/assets/images/product_argan_serum_1796160199887.jpg"
+    ],
+    "shortDescription": "زيت علاجي يقوي الجذور ويمنع التقصف ويمنح الشعر لمعاناً صحياً فورياً.",
+    "description": "مزيج متوازن من زيت الأركان البكر، زيت الجوجوبا، وزيت إكليل الجبل العطري لتحفيز نمو الشعر وتنعيم الأطراف المتقصفة وحماية الشعر من حرارة التصفيف.",
+    "benefits": [
+      "يقلل التساقط ويقوي البصيلات بفضل إكليل الجبل",
+      "يفك التشابك ويعطي لمعاناً بدون إثقال",
+      "يحمي من الجفاف والحرارة حتى 220 درجة"
+    ],
+    "ingredients": [
+      "زيت الأركان العضوي 100%",
+      "زيت الجوجوبا الذهبي",
+      "زيت إكليل الجبل الأطلسي وفيتامين E"
+    ],
+    "howToUse": "ضعي بضع قطرات على فروة الرأس قبل الغسل بساعة، أو قطرتين على الأطراف بعد التجفيف.",
+    "skinType": "جميع أنواع الشعر الجاف والمصبوغ والضعيف",
+    "sizeLabel": "100 مل",
+    "relatedIds": [
+      "prod-argan-serum",
+      "prod-body-silk",
+      "prod-glow-kit"
+    ],
+    "createdAt": "2026-10-08T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  },
+  {
+    "id": "prod-spf-fluid",
+    "name": "واقي الشمس اليومي الخفي SPF 50+ بتركيبة خفيفة",
+    "brand": "OASIS SKIN",
+    "category": "واقي الشمس",
+    "price": 165,
+    "compareAtPrice": 210,
+    "stock": 64,
+    "rating": 4.9,
+    "reviewCount": 163,
+    "visible": true,
+    "featured": true,
+    "showOnHome": true,
+    "image": "/src/assets/images/product_spf_fluid_1796160201964.jpg",
+    "gallery": [
+      "/src/assets/images/product_spf_fluid_1796160201964.jpg",
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "/src/assets/images/product_hydra_cream_1796160202377.jpg"
+    ],
+    "shortDescription": "حماية عالية UVA/UVB بدون أثر أبيض وبقوام سائل مثالي لأجواء المغرب المشمسة.",
+    "description": "مصمم خصيصاً للاستخدام اليومي تحت شمس المغرب القوية، يمتص في ثوانٍ معدودة دون أي طبقة بيضاء أو ملمس لزج ويحتوي على مضادات أكسدة تهدئ البشرة.",
+    "benefits": [
+      "حماية واسعة الطيف SPF 50+ PA++++ ضد التصبغات",
+      "صفر أثر أبيض حتى على البشرة السمراء",
+      "مناسب للاستخدام تحت المكياج طوال اليوم"
+    ],
+    "ingredients": [
+      "فلاتر شمسية حديثة آمنة على البشرة الحساسة",
+      "نياسيناميد 3% لتفتيح البقع",
+      "خلاصة الشاي الأخضر والبانثينول"
+    ],
+    "howToUse": "وزعي كمية إصبعين على الوجه والرقبة قبل الخروج بـ 15 دقيقة وجددي كل ساعتين عند التعرض المباشر للشمس.",
+    "skinType": "جميع أنواع البشرة بما فيها الدهنية والمعرضة للحبوب",
+    "sizeLabel": "50 مل",
+    "relatedIds": [
+      "prod-rose-cleanser",
+      "prod-argan-serum",
+      "prod-hydra-cream"
+    ],
+    "createdAt": "2026-10-10T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  },
+  {
+    "id": "prod-night-balm",
+    "name": "بلسم الليل المرمم بالورد وزبدة الشيا",
+    "brand": "VELOURA",
+    "category": "العناية بالوجه",
+    "price": 215,
+    "compareAtPrice": 270,
+    "stock": 22,
+    "rating": 4.8,
+    "reviewCount": 64,
+    "visible": true,
+    "featured": false,
+    "showOnHome": true,
+    "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+    "gallery": [
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "/src/assets/images/product_hydra_cream_1796160202377.jpg",
+      "/src/assets/images/product_argan_serum_1796160199887.jpg"
+    ],
+    "shortDescription": "عناية ليلية مكثفة تجدد خلايا البشرة أثناء النوم وتمنحك إشراقة صباحية.",
+    "description": "قناع ليلي كريمي غني بخلاصة الورد الصحراوي وزيت التين الشوكي يغذي البشرة طوال ساعات الليل ليمنحها نضارة وراحة ملحوظة عند الاستيقاظ.",
+    "benefits": [
+      "يرمم البشرة المجهدة من التلوث والسهر",
+      "يرطب بعمق دون انسداد المسام",
+      "رائحة نباتية مهدئة تساعد على الاسترخاء"
+    ],
+    "ingredients": [
+      "زيت التين الشوكي البكر",
+      "زبدة الشيا العضوية",
+      "خلاصة ورد الصحراء والبابونج"
+    ],
+    "howToUse": "ضعي طبقة رقيقة كآخر خطوة في روتينك المسائي ثلاث مرات أسبوعياً أو يومياً للبشرة الجافة.",
+    "skinType": "البشرة العادية إلى الجافة والحساسة",
+    "sizeLabel": "50 مل",
+    "relatedIds": [
+      "prod-hydra-cream",
+      "prod-argan-serum",
+      "prod-rose-cleanser"
+    ],
+    "createdAt": "2026-10-14T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  },
+  {
+    "id": "prod-body-silk",
+    "name": "زيت الجسم الحريري بنكهة العنبر وزهر البرتقال",
+    "brand": "VELOURA",
+    "category": "العناية بالجسم",
+    "price": 179,
+    "compareAtPrice": 220,
+    "stock": 38,
+    "rating": 4.9,
+    "reviewCount": 73,
+    "visible": true,
+    "featured": false,
+    "showOnHome": true,
+    "image": "/src/assets/images/product_hair_elixir_1796160201977.jpg",
+    "gallery": [
+      "/src/assets/images/product_hair_elixir_1796160201977.jpg",
+      "/src/assets/images/product_argan_serum_1796160199887.jpg",
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg"
+    ],
+    "shortDescription": "زيت جاف للجسم يمنح نعومة فاخرة وعطراً مغربياً دافئاً يدوم طويلاً.",
+    "description": "يجمع بين زيوت اللوز الحلو والأركان وبذور العنب ليغلف بشرة الجسم بلمعان حريري صحي يمتص سريعاً دون ترك أي أثر على الملابس.",
+    "benefits": [
+      "ينعم المرفقين والركبتين والمناطق الخشنة",
+      "يحافظ على رطوبة الجسم بعد الحمام المغربي",
+      "ثبات عطري أنيق بزهر البرتقال والفانيليا الدافئة"
+    ],
+    "ingredients": [
+      "زيت اللوز الحلو والأركان",
+      "زيت بذور العنب الخفيف",
+      "خلاصة زهر البرتقال والعنبر الطبيعي"
+    ],
+    "howToUse": "رشّي ودلكي على بشرة رطبة بعد الاستحمام مباشرة لحبس الرطوبة.",
+    "skinType": "جميع أنواع البشرة",
+    "sizeLabel": "100 مل",
+    "relatedIds": [
+      "prod-hair-elixir",
+      "prod-glow-kit",
+      "prod-hydra-cream"
+    ],
+    "createdAt": "2026-10-18T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  },
+  {
+    "id": "prod-glow-kit",
+    "name": "مجموعة الإشراقة المغربية المتكاملة (4 قطع)",
+    "brand": "VELOURA",
+    "category": "مجموعات العناية",
+    "price": 549,
+    "compareAtPrice": 730,
+    "stock": 19,
+    "rating": 5,
+    "reviewCount": 91,
+    "visible": true,
+    "featured": true,
+    "showOnHome": true,
+    "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+    "gallery": [
+      "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "/src/assets/images/product_rose_cleanser_1796160201649.jpg",
+      "/src/assets/images/product_argan_serum_1796160199887.jpg",
+      "/src/assets/images/product_hydra_cream_1796160202377.jpg",
+      "/src/assets/images/product_spf_fluid_1796160201964.jpg"
+    ],
+    "shortDescription": "الروتين الصباحي والمسائي الكامل: غسول الورد + سيروم الأركان + كريم أورا + واقي الشمس.",
+    "description": "باقة متكاملة توفر لك كل ما تحتاجه بشرتك يومياً في علبة أنيقة مثالية للاستخدام الشخصي أو كهدية فاخرة مع توفير فوري بقيمة 181 درهماً.",
+    "benefits": [
+      "تنظيف لطيف، تفتيح ونضارة، ترطيب عميق وحماية شمسية كاملة",
+      "شحن مجاني مضمون لجميع المدن المغربية",
+      "توفير 25% مقارنة بشراء كل منتج على حدة"
+    ],
+    "ingredients": [
+      "غسول الورد المغربي 200 مل",
+      "سيروم الأركان الذهبي 30 مل",
+      "كريم أورا المرطب 50 مل + واقي الشمس 50 مل"
+    ],
+    "howToUse": "صباحاً: غسول الورد ← سيروم الأركان ← كريم الترطيب ← واقي الشمس. مساءً: غسول ← سيروم ← كريم.",
+    "skinType": "مناسبة لجميع أنواع البشرة وتصلح كهدية راقية",
+    "sizeLabel": "4 منتجات كاملة الحجم",
+    "relatedIds": [
+      "prod-argan-serum",
+      "prod-hydra-cream",
+      "prod-spf-fluid"
+    ],
+    "createdAt": "2026-10-20T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  }
+]

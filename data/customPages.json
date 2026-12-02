@@ -1,0 +1,24 @@
+[
+  {
+    "id": "page-routine",
+    "slug": "morning-routine",
+    "title": "روتين العناية الصباحي من VELOURA",
+    "metaDescription": "دليل VELOURA لروتين البشرة الصباحي من 4 خطوات باستخدام منتجات الأركان والورد المغربي.",
+    "published": true,
+    "sections": [
+      {
+        "id": "cp-sec-1",
+        "type": "banner",
+        "visible": true,
+        "title": "روتين صباحي متكامل في 3 دقائق",
+        "subtitle": "دليل VELOURA للعناية اليومية",
+        "body": "نظفي بلطف، رطبي بعمق، واحمي بشرتك من أشعة الشمس مع شحن مجاني 100% لجميع المدن.",
+        "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+        "backgroundTone": "champagne",
+        "ctaLabel": "تسوقي المجموعة الكاملة",
+        "ctaUrl": "/product/prod-glow-kit"
+      }
+    ],
+    "updatedAt": "2026-12-01T13:55:00.000Z"
+  }
+]

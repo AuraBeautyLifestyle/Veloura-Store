@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --font-heading: 'IBM Plex Sans Arabic', sans-serif;
+  --font-body: 'Readex Pro', sans-serif;
+  --base-font-size: 16px;
+  --color-bg: #ffffff;
+  --color-surface: #f3ece0;
+  --color-sand: #ede4d5;
+  --color-card: #f7f5f0;
+  --color-border: #e5ddd0;
+  --color-button: #1e1c1a;
+  --color-gold-btn: #e3cca6;
+  --color-accent: #8b6e43;
+  --color-ink: #1e1c1a;
+  --color-muted: #6c645b;
+}
+
+html {
+  font-size: var(--base-font-size);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-heading);
+  text-wrap: balance;
+}
+
+.tabular-nums-dh {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

@@ -137,29 +137,36 @@ export function verifySessionToken(token: string | undefined): AdminSessionPaylo
   }
 }
 
-export function parseCookieHeader(cookieHeader: string | undefined): Record<string, string> {
-  const result: Record<string, string> = {};
-  if (!cookieHeader) return result;
+export function parseCookieValues(
+  cookieHeader: string | undefined,
+  cookieName: string
+): string[] {
+  const values: string[] = [];
+  if (!cookieHeader) return values;
   for (const part of cookieHeader.split(';')) {
     const idx = part.indexOf('=');
     if (idx === -1) continue;
     const key = part.slice(0, idx).trim();
+    if (key !== cookieName) continue;
     const val = part.slice(idx + 1).trim();
-    if (key) {
-      try {
-        result[key] = decodeURIComponent(val);
-      } catch {
-        result[key] = val;
-      }
+    if (!val) continue;
+    try {
+      values.push(decodeURIComponent(val));
+    } catch {
+      values.push(val);
     }
   }
-  return result;
+  return values;
 }
 
 export function isHttpsRequest(req: Request): boolean {
   if (req.secure) return true;
   const forwardedProto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
-  return forwardedProto.split(',')[0].trim() === 'https';
+  if (forwardedProto.split(',')[0].trim() === 'https') return true;
+  const origin = String(req.headers.origin || '').toLowerCase();
+  if (origin.startsWith('https://')) return true;
+  const referer = String(req.headers.referer || '').toLowerCase();
+  return referer.startsWith('https://');
 }
 
 export function setSessionCookie(
@@ -185,13 +192,12 @@ export function clearSessionCookie(req: Request, res: Response): void {
 }
 
 export function revokeSessionFromRequest(req: Request): void {
-  const cookies = parseCookieHeader(req.headers.cookie);
-  const cookieToken = cookies[SESSION_COOKIE_NAME];
+  const cookieTokens = parseCookieValues(req.headers.cookie, SESSION_COOKIE_NAME);
   const authHeader = req.headers.authorization;
   const bearerToken =
     authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
 
-  const hashesToRevoke = [cookieToken, bearerToken]
+  const hashesToRevoke = [...cookieTokens, bearerToken]
     .filter((t): t is string => Boolean(t && t.includes('.')))
     .map((t) => hashSessionToken(t));
 
@@ -204,6 +210,10 @@ export function revokeSessionFromRequest(req: Request): void {
       : s
   );
   storeDb.saveAdminSessions(updated);
+}
+
+function normalizeHostPort(hostValue: string): string {
+  return hostValue.trim().toLowerCase().replace(/:(80|443)$/, '');
 }
 
 export function verifyRequestOrigin(req: Request): boolean {
@@ -220,9 +230,9 @@ export function verifyRequestOrigin(req: Request): boolean {
 
   try {
     const parsedOrigin = new URL(origin);
-    const cleanHost = host.split(',')[0].trim();
+    const cleanHost = normalizeHostPort(host.split(',')[0] || '');
     if (!cleanHost) return true;
-    return parsedOrigin.host === cleanHost;
+    return normalizeHostPort(parsedOrigin.host) === cleanHost;
   } catch {
     return false;
   }
@@ -233,12 +243,15 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export function getAdminSessionFromRequest(req: Request): AdminSessionPayload | null {
-  const cookies = parseCookieHeader(req.headers.cookie);
-  const cookieToken = cookies[SESSION_COOKIE_NAME];
+  const cookieTokens = parseCookieValues(req.headers.cookie, SESSION_COOKIE_NAME);
+  for (const cookieToken of cookieTokens) {
+    const verified = verifySessionToken(cookieToken);
+    if (verified) return verified;
+  }
   const authHeader = req.headers.authorization;
   const bearerToken =
     authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
-  return verifySessionToken(cookieToken) || verifySessionToken(bearerToken);
+  return verifySessionToken(bearerToken);
 }
 
 export function requireAdminRole(allowedRoles?: AdminRole[]) {

@@ -18,27 +18,39 @@ export function TabDashboard({ data }: { data: AdminDashboardState }) {
     return 0;
   }, [range]);
 
+  const toValidDate = (raw: unknown): Date | null => {
+    if (typeof raw !== 'string' && typeof raw !== 'number') return null;
+    const ms = new Date(raw).getTime();
+    return Number.isFinite(ms) ? new Date(ms) : null;
+  };
+
   const filteredOrders = useMemo(
     () =>
-      data.orders.filter((o) =>
-        cutoffMs ? new Date(o.createdAt).getTime() >= cutoffMs : true
-      ),
+      data.orders.filter((o) => {
+        if (!cutoffMs) return true;
+        const d = toValidDate(o.createdAt);
+        return d ? d.getTime() >= cutoffMs : false;
+      }),
     [data.orders, cutoffMs]
   );
 
   const filteredVisitors = useMemo(
     () =>
-      data.visitors.filter((v) =>
-        cutoffMs ? new Date(v.createdAt).getTime() >= cutoffMs : true
-      ),
+      data.visitors.filter((v) => {
+        if (!cutoffMs) return true;
+        const d = toValidDate(v.createdAt);
+        return d ? d.getTime() >= cutoffMs : false;
+      }),
     [data.visitors, cutoffMs]
   );
 
   const filteredLikes = useMemo(
     () =>
-      data.likes.filter((l) =>
-        cutoffMs ? new Date(l.createdAt).getTime() >= cutoffMs : true
-      ),
+      data.likes.filter((l) => {
+        if (!cutoffMs) return true;
+        const d = toValidDate(l.createdAt);
+        return d ? d.getTime() >= cutoffMs : false;
+      }),
     [data.likes, cutoffMs]
   );
 
@@ -46,7 +58,7 @@ export function TabDashboard({ data }: { data: AdminDashboardState }) {
     () =>
       filteredOrders
         .filter((o) => !['ملغى من العميلة', 'رفض الاستلام', 'مرتجع', 'مسترد'].includes(o.status))
-        .reduce((acc, o) => acc + o.total, 0),
+        .reduce((acc, o) => acc + (Number(o.total) || 0), 0),
     [filteredOrders]
   );
 
@@ -59,7 +71,7 @@ export function TabDashboard({ data }: { data: AdminDashboardState }) {
   const chartBuckets = useMemo(() => {
     const map = new Map<string, { label: string; orders: number; revenue: number }>();
     for (const o of filteredOrders) {
-      const d = new Date(o.createdAt);
+      const d = toValidDate(o.createdAt) || new Date();
       let key = '';
       if (granularity === 'daily') {
         key = d.toISOString().slice(0, 10);
@@ -72,7 +84,7 @@ export function TabDashboard({ data }: { data: AdminDashboardState }) {
       }
       const prev = map.get(key) || { label: key, orders: 0, revenue: 0 };
       prev.orders += 1;
-      prev.revenue += o.total;
+      prev.revenue += Number(o.total) || 0;
       map.set(key, prev);
     }
     return Array.from(map.values()).slice(-10);
@@ -84,8 +96,9 @@ export function TabDashboard({ data }: { data: AdminDashboardState }) {
   const productComparison = useMemo(() => {
     const soldMap: Record<string, number> = {};
     for (const o of filteredOrders) {
-      for (const item of o.items) {
-        soldMap[item.productId] = (soldMap[item.productId] || 0) + item.quantity;
+      const items = Array.isArray(o.items) ? o.items : [];
+      for (const item of items) {
+        soldMap[item.productId] = (soldMap[item.productId] || 0) + (Number(item.quantity) || 0);
       }
     }
     const likeMap: Record<string, number> = {};

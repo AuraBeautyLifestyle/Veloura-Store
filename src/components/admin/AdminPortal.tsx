@@ -14,7 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   adminFetch,
   setInMemoryAdminToken,
@@ -76,53 +76,71 @@ export function AdminPortal() {
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [cloudNotice, setCloudNotice] = useState<string | null>(null);
   const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
+  const [loginNotice, setLoginNotice] = useState<string | null>(null);
+  const inflightLoadRef = useRef<Promise<void> | null>(null);
 
   const loadAuthAndDashboard = useCallback(async () => {
-    try {
-      setDashboardLoadError(null);
-      let statusRes = await adminFetch('/api/admin/auth/status');
-      let statusData = (await statusRes.json()) as AuthStatus;
-
-      if (!statusData.authenticated) {
-        const restored = await tryRestoreGoogleAdminSession();
-        if (restored) {
-          statusRes = await adminFetch('/api/admin/auth/status');
-          statusData = (await statusRes.json()) as AuthStatus;
-        }
-      }
-
-      setAuthStatus(statusData);
-
-      if (statusData.authenticated) {
-        const dashRes = await adminFetch('/api/admin/dashboard');
-        if (dashRes.ok) {
-          const dashData = (await dashRes.json()) as AdminDashboardState;
-          setDashboard(dashData);
-          setSettings(dashData.settings);
-          setProducts(dashData.products);
-          setCustomPages(dashData.customPages);
-        } else if (dashRes.status === 401) {
-          setAuthStatus({ ...statusData, authenticated: false });
-          setDashboard(null);
-        } else {
-          setDashboardLoadError('تعذر تحميل بيانات لوحة التحكم. يرجى المحاولة مجدداً.');
-        }
-      } else {
-        setDashboard(null);
-      }
-    } catch {
-      setAuthStatus((prev) =>
-        prev ?? {
-          authenticated: false,
-          actor: null,
-          email: null,
-          role: null,
-          setupRequired: false,
-          envManaged: true,
-        }
-      );
-      setDashboardLoadError('حدث انقطاع مؤقت في الاتصال بالخادم.');
+    if (inflightLoadRef.current) {
+      return inflightLoadRef.current;
     }
+
+    const run = (async () => {
+      try {
+        setDashboardLoadError(null);
+        setLoginNotice(null);
+
+        let statusRes = await adminFetch('/api/admin/auth/status');
+        let statusData = (await statusRes.json()) as AuthStatus;
+
+        if (!statusData.authenticated) {
+          const restored = await tryRestoreGoogleAdminSession();
+          if (restored) {
+            statusRes = await adminFetch('/api/admin/auth/status');
+            statusData = (await statusRes.json()) as AuthStatus;
+          }
+        }
+
+        if (statusData.authenticated) {
+          const dashRes = await adminFetch('/api/admin/dashboard');
+          if (dashRes.ok) {
+            const dashData = (await dashRes.json()) as AdminDashboardState;
+            setAuthStatus(statusData);
+            setDashboard(dashData);
+            setSettings(dashData.settings);
+            setProducts(dashData.products);
+            setCustomPages(dashData.customPages);
+          } else if (dashRes.status === 401) {
+            setInMemoryAdminToken(null);
+            setAuthStatus({ ...statusData, authenticated: false });
+            setDashboard(null);
+            setLoginNotice('تعذر التحقق من جلسة الدخول الحالية. يرجى إعادة المحاولة.');
+          } else {
+            setAuthStatus(statusData);
+            setDashboardLoadError('تعذر تحميل بيانات لوحة التحكم. يرجى المحاولة مجدداً.');
+          }
+        } else {
+          setAuthStatus(statusData);
+          setDashboard(null);
+        }
+      } catch {
+        setAuthStatus((prev) =>
+          prev ?? {
+            authenticated: false,
+            actor: null,
+            email: null,
+            role: null,
+            setupRequired: false,
+            envManaged: true,
+          }
+        );
+        setDashboardLoadError('حدث انقطاع مؤقت في الاتصال بالخادم.');
+      } finally {
+        inflightLoadRef.current = null;
+      }
+    })();
+
+    inflightLoadRef.current = run;
+    return run;
   }, [setSettings, setProducts, setCustomPages]);
 
   useEffect(() => {
@@ -138,14 +156,17 @@ export function AdminPortal() {
         const map = new Map(prev.orders.map((o) => [o.id, o]));
         for (const f of fsOrders) {
           const existing = map.get(f.id);
-          if (!existing || new Date(f.updatedAt) > new Date(existing.updatedAt)) {
+          const fTime = Date.parse(f.updatedAt || f.createdAt || '') || 0;
+          const eTime = existing ? Date.parse(existing.updatedAt || existing.createdAt || '') || 0 : -1;
+          if (!existing || fTime > eTime) {
             map.set(f.id, f);
           }
         }
         return {
           ...prev,
           orders: Array.from(map.values()).sort(
-            (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            (a, b) =>
+              (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0)
           ),
         };
       });
@@ -162,7 +183,8 @@ export function AdminPortal() {
           return {
             ...prev,
             visitors: Array.from(map.values()).sort(
-              (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+              (a, b) =>
+                (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0)
             ),
           };
         });
@@ -254,7 +276,13 @@ export function AdminPortal() {
   }
 
   if (!authStatus.authenticated) {
-    return <AdminLogin status={authStatus} onAuthenticated={loadAuthAndDashboard} />;
+    return (
+      <AdminLogin
+        status={authStatus}
+        onAuthenticated={loadAuthAndDashboard}
+        initialNotice={loginNotice}
+      />
+    );
   }
 
   if (!dashboard) {

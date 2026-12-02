@@ -1,0 +1,11 @@
+[
+  {
+    "id": "admin-owner-1",
+    "name": "المشرف العام",
+    "email": "mac.apps.1990@gmail.com",
+    "role": "super_admin",
+    "active": true,
+    "createdAt": "2026-11-25T10:00:00.000Z",
+    "updatedAt": "2026-11-25T10:00:00.000Z"
+  }
+]

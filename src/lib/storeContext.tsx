@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -118,6 +119,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     typeof window !== 'undefined' ? window.location.pathname || '/' : '/'
   );
 
+  const latestRef = useRef({ settings, products, customPages });
+  latestRef.current = { settings, products, customPages };
+
   const persistSnapshotCache = useCallback(
     (next: {
       settings?: StoreSettings;
@@ -130,20 +134,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(
           CACHE_KEY,
           JSON.stringify({
-            settings: next.settings ?? existing.settings ?? settings,
-            products: next.products ?? existing.products ?? products,
-            customPages: next.customPages ?? existing.customPages ?? customPages,
+            settings: next.settings ?? existing.settings ?? latestRef.current.settings,
+            products: next.products ?? existing.products ?? latestRef.current.products,
+            customPages: next.customPages ?? existing.customPages ?? latestRef.current.customPages,
           })
         );
       } catch {
         // Ignore storage quota
       }
     },
-    [settings, products, customPages]
+    []
   );
 
   const setSettings = useCallback(
     (next: StoreSettings) => {
+      latestRef.current.settings = next;
       setSettingsState(next);
       persistSnapshotCache({ settings: next });
     },
@@ -152,6 +157,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setProducts = useCallback(
     (next: StoreProduct[]) => {
+      latestRef.current.products = next;
       setProductsState(next);
       persistSnapshotCache({ products: next });
     },
@@ -160,6 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setCustomPages = useCallback(
     (next: CustomPage[]) => {
+      latestRef.current.customPages = next;
       setCustomPagesState(next);
       persistSnapshotCache({ customPages: next });
     },

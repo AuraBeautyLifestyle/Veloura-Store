@@ -1,0 +1,21 @@
+[
+  {
+    "id": "notif-telegram-1",
+    "type": "telegram",
+    "label": "Telegram المبيعات",
+    "enabled": false,
+    "config": {
+      "botToken": "",
+      "chatId": ""
+    }
+  },
+  {
+    "id": "notif-ntfy-1",
+    "type": "ntfy",
+    "label": "ntfy تنبيهات الجوال",
+    "enabled": false,
+    "config": {
+      "topicUrl": "https://ntfy.sh/veloura-maroc-orders"
+    }
+  }
+]

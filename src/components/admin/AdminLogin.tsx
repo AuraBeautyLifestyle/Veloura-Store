@@ -16,9 +16,11 @@ interface AuthStatus {
 export function AdminLogin({
   status,
   onAuthenticated,
+  initialNotice,
 }: {
   status: AuthStatus;
-  onAuthenticated: () => void;
+  onAuthenticated: () => void | Promise<void>;
+  initialNotice?: string | null;
 }) {
   const { settings, navigate } = useStore();
   const [mode, setMode] = useState<'login' | 'recover'>(
@@ -30,7 +32,7 @@ export function AdminLogin({
   const [newPasscode, setNewPasscode] = useState('');
   const [issuedRecoveryCode, setIssuedRecoveryCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(initialNotice || null);
 
   const handleSetup = async (e: FormEvent) => {
     e.preventDefault();
@@ -53,7 +55,7 @@ export function AdminLogin({
       if (data.recoveryCode) {
         setIssuedRecoveryCode(data.recoveryCode);
       } else {
-        onAuthenticated();
+        await onAuthenticated();
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'حدث خطأ غير متوقع.');
@@ -75,7 +77,7 @@ export function AdminLogin({
       const data = (await res.json()) as { ok?: boolean; token?: string; error?: string };
       if (!res.ok) throw new Error(data.error || 'كلمة المرور غير صحيحة.');
       setInMemoryAdminToken(data.token ?? null);
-      onAuthenticated();
+      await onAuthenticated();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'تعذر تسجيل الدخول.');
     } finally {
@@ -103,7 +105,7 @@ export function AdminLogin({
       if (data.recoveryCode) {
         setIssuedRecoveryCode(data.recoveryCode);
       } else {
-        onAuthenticated();
+        await onAuthenticated();
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'فشل استرداد الحساب.');
@@ -125,7 +127,7 @@ export function AdminLogin({
       const data = (await res.json()) as { ok?: boolean; token?: string; error?: string };
       if (!res.ok) throw new Error(data.error || 'حساب Google غير مخول للإدارة.');
       setInMemoryAdminToken(data.token ?? null);
-      onAuthenticated();
+      await onAuthenticated();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'تعذر تسجيل الدخول عبر Google.');
     } finally {
@@ -152,7 +154,7 @@ export function AdminLogin({
           </div>
           <button
             type="button"
-            onClick={onAuthenticated}
+            onClick={() => void onAuthenticated()}
             className="mt-6 w-full py-3 text-sm font-semibold text-white"
             style={{ backgroundColor: settings.buttonColor }}
           >

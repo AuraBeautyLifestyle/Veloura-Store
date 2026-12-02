@@ -559,6 +559,43 @@ export async function pushVisitorStatToFirestore(visit: VisitorStatEvent): Promi
   }
 }
 
+function toIsoTimestamp(value: unknown): string {
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? new Date(parsed).toISOString() : new Date().toISOString();
+  }
+  if (value && typeof value === 'object' && 'toDate' in value && typeof (value as { toDate: () => Date }).toDate === 'function') {
+    const d = (value as { toDate: () => Date }).toDate();
+    return Number.isFinite(d.getTime()) ? d.toISOString() : new Date().toISOString();
+  }
+  return new Date().toISOString();
+}
+
+function logFirestoreListenerError(
+  error: unknown,
+  operationType: OperationType,
+  path: string
+): void {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider) => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.warn('Firestore Listener Warning:', JSON.stringify(errInfo));
+}
+
 export function subscribeAuthenticatedOrders(
   onOrdersUpdate: (orders: StoreOrder[]) => void
 ): Unsubscribe | null {
@@ -568,12 +605,28 @@ export function subscribeAuthenticatedOrders(
     (snap) => {
       const list: StoreOrder[] = [];
       snap.forEach((docSnap) => {
-        list.push(docSnap.data() as StoreOrder);
+        const raw = docSnap.data() as Partial<StoreOrder>;
+        list.push({
+          ...raw,
+          id: raw.id || docSnap.id,
+          orderNumber: raw.orderNumber || docSnap.id,
+          customerName: raw.customerName || '',
+          phone: raw.phone || '',
+          city: raw.city || '',
+          address: raw.address || '',
+          status: raw.status || 'قيد الانتظار',
+          subtotal: Number(raw.subtotal) || 0,
+          shippingFee: Number(raw.shippingFee) || 0,
+          total: Number(raw.total) || 0,
+          items: Array.isArray(raw.items) ? raw.items : [],
+          createdAt: toIsoTimestamp(raw.createdAt),
+          updatedAt: toIsoTimestamp(raw.updatedAt ?? raw.createdAt),
+        } as StoreOrder);
       });
       onOrdersUpdate(list);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, 'orders');
+      logFirestoreListenerError(error, OperationType.LIST, 'orders');
     }
   );
 }
@@ -588,13 +641,21 @@ export function subscribeAuthenticatedAnalytics(
     (snap) => {
       const list: VisitorStatEvent[] = [];
       snap.forEach((docSnap) => {
-        const d = docSnap.data() as Omit<VisitorStatEvent, 'id'>;
-        list.push({ ...d, id: docSnap.id });
+        const d = docSnap.data() as Partial<VisitorStatEvent>;
+        list.push({
+          id: docSnap.id,
+          visitorId: d.visitorId || docSnap.id,
+          city: d.city || 'غير محدد',
+          country: d.country || 'غير محدد',
+          device: d.device || 'desktop',
+          page: d.page || '/',
+          createdAt: toIsoTimestamp(d.createdAt),
+        });
       });
       onVisitorsUpdate(list);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, 'visitorStats');
+      logFirestoreListenerError(error, OperationType.LIST, 'visitorStats');
     }
   );
   const unsubLikes = onSnapshot(
@@ -602,13 +663,18 @@ export function subscribeAuthenticatedAnalytics(
     (snap) => {
       const list: ProductLikeEvent[] = [];
       snap.forEach((docSnap) => {
-        const d = docSnap.data() as Omit<ProductLikeEvent, 'id'>;
-        list.push({ ...d, id: docSnap.id });
+        const d = docSnap.data() as Partial<ProductLikeEvent>;
+        list.push({
+          id: docSnap.id,
+          productId: d.productId || '',
+          visitorId: d.visitorId || '',
+          createdAt: toIsoTimestamp(d.createdAt),
+        });
       });
       onLikesUpdate(list);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, 'productLikes');
+      logFirestoreListenerError(error, OperationType.LIST, 'productLikes');
     }
   );
   return () => {

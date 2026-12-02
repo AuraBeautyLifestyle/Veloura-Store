@@ -27,7 +27,7 @@ export async function tryRestoreGoogleAdminSession(): Promise<boolean> {
 
       const lastSignInRaw = user.metadata?.lastSignInTime;
       const lastSignInMs = lastSignInRaw ? Date.parse(lastSignInRaw) : 0;
-      if (!lastSignInMs || Date.now() - lastSignInMs > ADMIN_SESSION_TTL_MS) {
+      if (Number.isFinite(lastSignInMs) && lastSignInMs > 0 && Date.now() - lastSignInMs > ADMIN_SESSION_TTL_MS) {
         return false;
       }
 

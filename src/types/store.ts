@@ -83,11 +83,19 @@ export const FONT_PAIRINGS = [
 export const PAGE_SECTION_TYPES = [
   'hero',
   'brand_hero',
+  'offers',
   'product_spotlight',
   'banner',
   'announcement',
+  'trending_bento',
   'carousel',
   'grid',
+  'care_collections',
+  'quick_buy',
+  'brands_bar',
+  'catalog',
+  'journal',
+  'instagram_strip',
   'list',
   'category_spotlight',
   'features_icons',
@@ -115,6 +123,9 @@ export interface PageSectionItem {
   productId?: string;
   category?: string;
   badge?: string;
+  tag?: string;
+  offerPrice?: number;
+  originalPrice?: number;
   icon?: string;
   rating?: number;
   author?: string;

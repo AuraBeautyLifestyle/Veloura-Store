@@ -1,5 +1,5 @@
 import { Monitor, Save, Smartphone } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { pushSettingsToFirestore } from '../../lib/firebase';
 import { ARABIC_FONTS, FONT_PAIRINGS, type StoreSettings } from '../../types/store';
 import type { AdminDashboardState } from './adminTypes';
@@ -16,6 +16,10 @@ export function TabThemeFonts({
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  useEffect(() => {
+    setDraft(data.settings);
+  }, [data.settings]);
+
   const handleSave = async () => {
     setSaving(true);
     setNotice(null);
@@ -23,7 +27,15 @@ export function TabThemeFonts({
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(draft),
+        body: JSON.stringify({
+          headingFont: draft.headingFont,
+          bodyFont: draft.bodyFont,
+          baseFontSize: draft.baseFontSize,
+          buttonColor: draft.buttonColor,
+          accentColor: draft.accentColor,
+          backgroundColor: draft.backgroundColor,
+          surfaceColor: draft.surfaceColor,
+        }),
       });
       const json = (await res.json()) as { settings?: StoreSettings };
       if (res.ok && json.settings) {

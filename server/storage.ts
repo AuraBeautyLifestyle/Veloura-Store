@@ -230,33 +230,45 @@ export function saveUploadedImageBase64(
   dataUrl: string,
   requestedName: string
 ): { url: string; filename: string } {
-  const match = /^data:(image\/(?:png|jpeg|jpg|webp|avif|x-icon|vnd\.microsoft\.icon));base64,([A-Za-z0-9+/=]+)$/i.exec(
+  const match = /^data:(image\/(?:png|jpeg|jpg|webp|avif|svg\+xml|x-icon|vnd\.microsoft\.icon));base64,([A-Za-z0-9+/=]+)$/i.exec(
     dataUrl.trim()
   );
   if (!match) {
-    throw new Error('صيغة الصورة غير مدعومة. المسموح: PNG, JPG, WEBP, AVIF, ICO.');
+    throw new Error('صيغة الصورة غير مدعومة. المسموح: PNG, JPG, WEBP, AVIF, SVG, ICO.');
   }
 
   const mime = match[1].toLowerCase();
   const base64Body = match[2];
-  const buffer = Buffer.from(base64Body, 'base64');
+  let buffer = Buffer.from(base64Body, 'base64');
 
-  if (buffer.byteLength === 0 || buffer.byteLength > 4 * 1024 * 1024) {
-    throw new Error('حجم الصورة يجب ألا يتجاوز 4 ميغابايت.');
+  if (buffer.byteLength === 0 || buffer.byteLength > 6 * 1024 * 1024) {
+    throw new Error('حجم الصورة يجب ألا يتجاوز 6 ميغابايت.');
   }
 
-  // Verify magic bytes for core raster formats
-  const isPng =
-    buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
-  const isJpg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
-  const isWebp =
-    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
-    buffer.subarray(8, 12).toString('ascii') === 'WEBP';
-  const isAvif = buffer.subarray(4, 12).toString('ascii').includes('ftyp');
-  const isIco = buffer[0] === 0x00 && buffer[1] === 0x00 && buffer[2] === 0x01 && buffer[3] === 0x00;
+  if (mime === 'image/svg+xml') {
+    let svgText = buffer.toString('utf8');
+    if (!/<svg[\s>]/i.test(svgText)) {
+      throw new Error('محتوى الملف لا يطابق صورة SVG صالحة.');
+    }
+    svgText = svgText
+      .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/javascript:/gi, '');
+    buffer = Buffer.from(svgText, 'utf8');
+  } else {
+    // Verify magic bytes for core raster formats
+    const isPng =
+      buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+    const isJpg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    const isWebp =
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+    const isAvif = buffer.subarray(4, 12).toString('ascii').includes('ftyp');
+    const isIco = buffer[0] === 0x00 && buffer[1] === 0x00 && buffer[2] === 0x01 && buffer[3] === 0x00;
 
-  if (!isPng && !isJpg && !isWebp && !isAvif && !isIco) {
-    throw new Error('محتوى الملف لا يطابق صورة صالحة.');
+    if (!isPng && !isJpg && !isWebp && !isAvif && !isIco) {
+      throw new Error('محتوى الملف لا يطابق صورة صالحة.');
+    }
   }
 
   const extMap: Record<string, string> = {
@@ -265,6 +277,7 @@ export function saveUploadedImageBase64(
     'image/jpg': 'jpg',
     'image/webp': 'webp',
     'image/avif': 'avif',
+    'image/svg+xml': 'svg',
     'image/x-icon': 'ico',
     'image/vnd.microsoft.icon': 'ico',
   };

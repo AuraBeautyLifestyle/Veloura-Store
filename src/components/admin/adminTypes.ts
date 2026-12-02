@@ -103,8 +103,51 @@ export async function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+async function maybeCompressRasterImage(file: File): Promise<string> {
+  const rawDataUrl = await readFileAsDataUrl(file);
+  const isSvgOrIcon =
+    file.type === 'image/svg+xml' ||
+    file.type.includes('icon') ||
+    file.name.toLowerCase().endsWith('.svg') ||
+    file.name.toLowerCase().endsWith('.ico');
+  if (isSvgOrIcon || file.size <= 1.2 * 1024 * 1024) {
+    return rawDataUrl;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxDim = 1800;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        const compressed = canvas.toDataURL(outMime, 0.86);
+        resolve(compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+      } catch {
+        resolve(rawDataUrl);
+      }
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
+}
+
 export async function uploadImageToServer(file: File): Promise<string> {
-  const dataUrl = await readFileAsDataUrl(file);
+  const dataUrl = await maybeCompressRasterImage(file);
   const res = await fetch('/api/admin/upload', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

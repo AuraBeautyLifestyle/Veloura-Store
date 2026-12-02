@@ -16,9 +16,10 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  formatFirebaseErrorArabic,
   getPendingSyncCount,
   logoutGoogleWorkspace,
-  signInWithGoogleWorkspace,
+  signInWithGoogleCloud,
   subscribeAuthenticatedAnalytics,
   subscribeAuthenticatedOrders,
   subscribeFirebaseAuthUser,
@@ -60,7 +61,7 @@ const TAB_ICONS: Record<AdminTabId, typeof BarChart3> = {
 };
 
 export function AdminPortal() {
-  const { navigate, refreshStorefront, setSettings, setProducts, setCustomPages } = useStore();
+  const { navigate, setSettings, setProducts, setCustomPages } = useStore();
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
   const [dashboard, setDashboard] = useState<AdminDashboardState | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTabId>('dashboard');
@@ -227,19 +228,22 @@ export function AdminPortal() {
     ? activeTab
     : allowedTabs[0].id;
 
-  const handleCloudConnectAndPublish = async () => {
+  const handleCloudConnectAndPublish = async (forceSwitch = false) => {
     if (!dashboard) return;
     setCloudSyncing(true);
     setCloudNotice(null);
     try {
       let currentEmail = cloudEmail;
-      if (!currentEmail) {
-        const { user, idToken } = await signInWithGoogleWorkspace();
+      if (!currentEmail || forceSwitch) {
+        if (forceSwitch) {
+          await logoutGoogleWorkspace().catch(() => undefined);
+        }
+        const { user, idToken } = await signInWithGoogleCloud();
         await fetch('/api/admin/auth/google-session', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ idToken }),
-        });
+        }).catch(() => undefined);
         currentEmail = user.email || null;
         setCloudEmail(currentEmail);
       }
@@ -252,13 +256,11 @@ export function AdminPortal() {
       setPendingSyncCount(getPendingSyncCount());
       setCloudNotice(
         res.synced
-          ? `تم حفظ ونشر التحديثات على Google Cloud (${res.productsCount} منتج، ${res.pagesCount} صفحة)`
+          ? `تم ربط Google Cloud وحفظ ونشر التحديثات (${res.productsCount} منتج، ${res.pagesCount} صفحة) عبر ${currentEmail || 'Google'}`
           : 'تعذر النشر السحابي.'
       );
     } catch (err) {
-      setCloudNotice(
-        err instanceof Error ? err.message : 'تعذر الربط والنشر على Google Cloud.'
-      );
+      setCloudNotice(formatFirebaseErrorArabic(err));
     } finally {
       setCloudSyncing(false);
     }
@@ -273,7 +275,6 @@ export function AdminPortal() {
       if (patch.customPages) setCustomPages(patch.customPages);
       return next;
     });
-    void refreshStorefront();
   };
 
   return (
@@ -372,11 +373,11 @@ export function AdminPortal() {
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#6C645B]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#6C645B]">
             <button
               type="button"
               disabled={cloudSyncing}
-              onClick={handleCloudConnectAndPublish}
+              onClick={() => void handleCloudConnectAndPublish(false)}
               className="inline-flex items-center gap-1.5 border border-[#D4BA90] bg-[#FAF6EE] px-3 py-1.5 font-semibold text-[#1E1C1A] transition-colors hover:bg-[#EDE4D5] disabled:opacity-50"
             >
               <Cloud className="h-3.5 w-3.5 text-[#8B6E43]" />
@@ -388,6 +389,17 @@ export function AdminPortal() {
                   : 'ربط Google Cloud وحفظ التحديثات'}
               </span>
             </button>
+            {cloudEmail && (
+              <button
+                type="button"
+                disabled={cloudSyncing}
+                onClick={() => void handleCloudConnectAndPublish(true)}
+                className="border border-[#E5DDD0] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#6C645B] hover:bg-[#FAF6EE]"
+                title="تبديل حساب Google المتصل بالسحابة"
+              >
+                تبديل الحساب
+              </button>
+            )}
             {pendingSyncCount > 0 && (
               <span className="flex items-center gap-1 border border-amber-300 bg-amber-50 px-2 py-1 text-amber-800">
                 طابور مزامنة ({pendingSyncCount})

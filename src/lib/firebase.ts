@@ -38,12 +38,44 @@ export const auth = getAuth(app);
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIRESTORE_DATABASE_ID = dbId || '(default)';
 
-const googleProvider = new GoogleAuthProvider();
-googleProvider.addScope('https://www.googleapis.com/auth/spreadsheets');
-googleProvider.addScope('https://www.googleapis.com/auth/drive.file');
+const googleCloudProvider = new GoogleAuthProvider();
+googleCloudProvider.setCustomParameters({ prompt: 'select_account' });
+
+const googleWorkspaceProvider = new GoogleAuthProvider();
+googleWorkspaceProvider.addScope('https://www.googleapis.com/auth/spreadsheets');
+googleWorkspaceProvider.addScope('https://www.googleapis.com/auth/drive.file');
+googleWorkspaceProvider.setCustomParameters({ prompt: 'select_account' });
 
 let isSigningIn = false;
 let cachedAccessToken: string | null = null;
+
+export function formatFirebaseErrorArabic(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  const code = (error as { code?: string })?.code || '';
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  if (code === 'auth/unauthorized-domain' || raw.includes('auth/unauthorized-domain')) {
+    return `النطاق الحالي (${host}) غير مضاف ضمن النطاقات المصرح بها (Authorized domains) في Firebase Authentication. أضيفيه في Firebase Console ثم أعيدي المحاولة.`;
+  }
+  if (code === 'auth/popup-blocked' || raw.includes('auth/popup-blocked')) {
+    return 'تم حظر نافذة تسجيل الدخول المنبثقة. يرجى السماح بالنوافذ المنبثقة في المتصفح أو فتح لوحة التحكم في علامة تبويب جديدة.';
+  }
+  if (
+    code === 'auth/popup-closed-by-user' ||
+    code === 'auth/cancelled-popup-request' ||
+    raw.includes('popup-closed-by-user')
+  ) {
+    return 'تم إغلاق نافذة تسجيل دخول Google قبل إتمام الربط.';
+  }
+  if (code === 'auth/operation-not-allowed' || raw.includes('operation-not-allowed')) {
+    return 'مزود تسجيل الدخول عبر Google غير مفعّل في إعدادات Firebase Authentication.';
+  }
+  if (raw.includes('PERMISSION_DENIED') || raw.includes('permission')) {
+    const email = auth.currentUser?.email || 'الحساب الحالي';
+    return `الحساب (${email}) لا يملك صلاحية الكتابة السحابية في Firestore. يرجى الربط باستخدام البريد المخول (mac.apps.1990@gmail.com).`;
+  }
+  return raw || 'تعذر الاتصال بخدمات Google Cloud.';
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -94,7 +126,7 @@ export function handleFirestoreError(
     path,
   };
   console.error('Firestore Error:', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  throw new Error(formatFirebaseErrorArabic(error));
 }
 
 export async function testFirestoreConnection(): Promise<boolean> {
@@ -136,6 +168,26 @@ export function initGoogleWorkspaceAuth(
   });
 }
 
+export async function signInWithGoogleCloud(): Promise<{
+  user: User;
+  idToken: string;
+}> {
+  try {
+    isSigningIn = true;
+    const result = await signInWithPopup(auth, googleCloudProvider);
+    const idToken = await result.user.getIdToken();
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    if (credential?.accessToken) {
+      cachedAccessToken = credential.accessToken;
+    }
+    return { user: result.user, idToken };
+  } catch (err) {
+    throw new Error(formatFirebaseErrorArabic(err));
+  } finally {
+    isSigningIn = false;
+  }
+}
+
 export async function signInWithGoogleWorkspace(): Promise<{
   user: User;
   accessToken: string;
@@ -143,14 +195,16 @@ export async function signInWithGoogleWorkspace(): Promise<{
 }> {
   try {
     isSigningIn = true;
-    const result = await signInWithPopup(auth, googleProvider);
+    const result = await signInWithPopup(auth, googleWorkspaceProvider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
-      throw new Error('تعذر الحصول على رمز الوصول إلى Google Workspace.');
+      throw new Error('تعذر الحصول على رمز الوصول إلى Google Workspace (Sheets / Drive).');
     }
     const idToken = await result.user.getIdToken();
     cachedAccessToken = credential.accessToken;
     return { user: result.user, accessToken: cachedAccessToken, idToken };
+  } catch (err) {
+    throw new Error(formatFirebaseErrorArabic(err));
   } finally {
     isSigningIn = false;
   }

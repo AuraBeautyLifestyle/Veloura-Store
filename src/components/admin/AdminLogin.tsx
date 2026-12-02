@@ -1,6 +1,6 @@
 import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { signInWithGoogleWorkspace } from '../../lib/firebase';
+import { signInWithGoogleCloud } from '../../lib/firebase';
 import { useStore } from '../../lib/storeContext';
 
 interface AuthStatus {
@@ -103,7 +103,7 @@ export function AdminLogin({
     setErrorMsg(null);
     setBusy(true);
     try {
-      const { idToken } = await signInWithGoogleWorkspace();
+      const { idToken } = await signInWithGoogleCloud();
       const res = await fetch('/api/admin/auth/google-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

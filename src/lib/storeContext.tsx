@@ -72,7 +72,7 @@ function getOrCreateVisitorId(): string {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<StoreSettings>(() => {
+  const [settings, setSettingsState] = useState<StoreSettings>(() => {
     try {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
@@ -85,7 +85,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return DEFAULT_SETTINGS;
   });
 
-  const [products, setProducts] = useState<StoreProduct[]>(() => {
+  const [products, setProductsState] = useState<StoreProduct[]>(() => {
     try {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
@@ -98,10 +98,72 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return DEFAULT_PRODUCTS;
   });
 
-  const [customPages, setCustomPages] = useState<CustomPage[]>(DEFAULT_CUSTOM_PAGES);
+  const [customPages, setCustomPagesState] = useState<CustomPage[]>(() => {
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached) as { customPages?: CustomPage[] };
+        if (Array.isArray(parsed.customPages) && parsed.customPages.length > 0) {
+          return parsed.customPages;
+        }
+      }
+    } catch {
+      // Ignore cache read error
+    }
+    return DEFAULT_CUSTOM_PAGES;
+  });
+
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname || '/' : '/'
+  );
+
+  const persistSnapshotCache = useCallback(
+    (next: {
+      settings?: StoreSettings;
+      products?: StoreProduct[];
+      customPages?: CustomPage[];
+    }) => {
+      try {
+        const existingRaw = localStorage.getItem(CACHE_KEY);
+        const existing = existingRaw ? (JSON.parse(existingRaw) as Record<string, unknown>) : {};
+        localStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({
+            settings: next.settings ?? existing.settings ?? settings,
+            products: next.products ?? existing.products ?? products,
+            customPages: next.customPages ?? existing.customPages ?? customPages,
+          })
+        );
+      } catch {
+        // Ignore storage quota
+      }
+    },
+    [settings, products, customPages]
+  );
+
+  const setSettings = useCallback(
+    (next: StoreSettings) => {
+      setSettingsState(next);
+      persistSnapshotCache({ settings: next });
+    },
+    [persistSnapshotCache]
+  );
+
+  const setProducts = useCallback(
+    (next: StoreProduct[]) => {
+      setProductsState(next);
+      persistSnapshotCache({ products: next });
+    },
+    [persistSnapshotCache]
+  );
+
+  const setCustomPages = useCallback(
+    (next: CustomPage[]) => {
+      setCustomPagesState(next);
+      persistSnapshotCache({ customPages: next });
+    },
+    [persistSnapshotCache]
   );
 
   const [cart, setCart] = useState<CartEntry[]>(() => {
@@ -135,12 +197,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshStorefront = useCallback(async () => {
-    let nextSettings = settings;
-    let nextProducts = products;
-    let nextCustomPages = customPages;
+    let nextSettings: StoreSettings | null = null;
+    let nextProducts: StoreProduct[] | null = null;
+    let nextCustomPages: CustomPage[] | null = null;
 
     try {
-      const res = await fetch('/api/store/bootstrap');
+      const res = await fetch('/api/store/bootstrap', { cache: 'no-store' });
       if (res.ok) {
         const data = (await res.json()) as {
           settings: StoreSettings;
@@ -166,26 +228,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ? new Date(nextSettings.updatedAt).getTime()
         : 0;
 
-      if (cloud.settings && cloud.settings.storeName && cloudTs > localTs) {
-        nextSettings = { ...nextSettings, ...cloud.settings } as StoreSettings;
+      // Only apply cloud settings if genuinely strictly newer (> 1.5s skew protection) than authoritative server JSON
+      if (cloud.settings && cloud.settings.storeName && cloudTs > localTs + 1500) {
+        nextSettings = { ...(nextSettings || DEFAULT_SETTINGS), ...cloud.settings } as StoreSettings;
       }
 
-      if (cloud.products.length > 0) {
+      if (nextProducts && cloud.products.length > 0) {
         const mergedMap = new Map(nextProducts.map((p) => [p.id, p]));
         for (const cp of cloud.products) {
           const prev = mergedMap.get(cp.id);
-          if (!prev || new Date(cp.updatedAt).getTime() >= new Date(prev.updatedAt).getTime()) {
+          if (!prev || new Date(cp.updatedAt).getTime() > new Date(prev.updatedAt).getTime() + 1500) {
             mergedMap.set(cp.id, cp);
           }
         }
         nextProducts = Array.from(mergedMap.values());
       }
 
-      if (cloud.customPages.length > 0) {
+      if (nextCustomPages && cloud.customPages.length > 0) {
         const pageMap = new Map(nextCustomPages.map((p) => [p.id, p]));
         for (const cpage of cloud.customPages) {
           const prev = pageMap.get(cpage.id);
-          if (!prev || new Date(cpage.updatedAt).getTime() >= new Date(prev.updatedAt).getTime()) {
+          if (!prev || new Date(cpage.updatedAt).getTime() > new Date(prev.updatedAt).getTime() + 1500) {
             pageMap.set(cpage.id, cpage);
           }
         }
@@ -195,21 +258,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Ignore silent cloud fallback error
     }
 
-    setSettings(nextSettings);
-    setProducts(nextProducts);
-    setCustomPages(nextCustomPages);
+    if (nextSettings) setSettingsState(nextSettings);
+    if (nextProducts) setProductsState(nextProducts);
+    if (nextCustomPages) setCustomPagesState(nextCustomPages);
 
-    try {
-      localStorage.setItem(
-        CACHE_KEY,
-        JSON.stringify({
-          settings: nextSettings,
-          products: nextProducts,
-          customPages: nextCustomPages,
-        })
-      );
-    } catch {
-      // Ignore storage quota
+    if (nextSettings || nextProducts || nextCustomPages) {
+      try {
+        localStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({
+            settings: nextSettings || settings,
+            products: nextProducts || products,
+            customPages: nextCustomPages || customPages,
+          })
+        );
+      } catch {
+        // Ignore storage quota
+      }
     }
   }, []);
 

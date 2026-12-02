@@ -50,7 +50,7 @@ function escapeXml(str: string): string {
 export function createApp() {
   const app = express();
   app.set('trust proxy', true);
-  app.use(express.json({ limit: '8mb' }));
+  app.use(express.json({ limit: '10mb' }));
 
   // Healthcheck
   app.get('/api/health', (_req, res) => {
@@ -100,6 +100,7 @@ export function createApp() {
 
   // Public Storefront Bootstrap
   app.get('/api/store/bootstrap', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const settings = storeDb.getSettings();
     const products = storeDb.getProducts().filter((p) => p.visible);
     const customPages = storeDb.getCustomPages().filter((p) => p.published);

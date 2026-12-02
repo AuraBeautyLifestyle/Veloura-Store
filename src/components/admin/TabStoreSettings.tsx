@@ -1,5 +1,5 @@
-import { Save, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { Save, Trash2, Upload } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { pushSettingsToFirestore } from '../../lib/firebase';
 import type { StoreSettings } from '../../types/store';
 import { uploadImageToServer, type AdminDashboardState } from './adminTypes';
@@ -13,25 +13,88 @@ export function TabStoreSettings({
 }) {
   const [draft, setDraft] = useState<StoreSettings>(data.settings);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [uploadingField, setUploadingField] = useState<'logoUrl' | 'faviconUrl' | null>(null);
+  const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  const handleSave = async () => {
+  useEffect(() => {
+    setDraft(data.settings);
+  }, [data.settings]);
+
+  const buildGeneralSettingsPayload = (source: StoreSettings): Partial<StoreSettings> => ({
+    storeName: source.storeName,
+    tagline: source.tagline,
+    logoUrl: source.logoUrl,
+    faviconUrl: source.faviconUrl,
+    currency: source.currency,
+    freeShippingThreshold: source.freeShippingThreshold,
+    shippingFee: source.shippingFee,
+    trackInventory: source.trackInventory,
+    acceptOrders: source.acceptOrders,
+    announcementText: source.announcementText,
+    footerText: source.footerText,
+    contactPhone: source.contactPhone,
+    contactWhatsapp: source.contactWhatsapp,
+    contactEmail: source.contactEmail,
+    contactCity: source.contactCity,
+    socialInstagram: source.socialInstagram,
+    socialTikTok: source.socialTikTok,
+    socialFacebook: source.socialFacebook,
+    policies: source.policies,
+  });
+
+  const persistPartial = async (patch: Partial<StoreSettings>, successMsg: string) => {
     setSaving(true);
     setNotice(null);
     try {
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(draft),
+        body: JSON.stringify(patch),
       });
-      const json = (await res.json()) as { settings?: StoreSettings };
-      if (res.ok && json.settings) {
-        onUpdate({ settings: json.settings });
-        void pushSettingsToFirestore(json.settings).catch(() => undefined);
-        setNotice('تم حفظ إعدادات المتجر والسياسات بنجاح.');
+      const json = (await res.json()) as { settings?: StoreSettings; error?: string };
+      if (!res.ok || !json.settings) {
+        throw new Error(json.error || 'تعذر حفظ الإعدادات على الخادم.');
       }
+      onUpdate({ settings: json.settings });
+      void pushSettingsToFirestore(json.settings).catch(() => undefined);
+      setNotice({ type: 'ok', text: successMsg });
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'فشل حفظ الإعدادات.',
+      });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSave = async () => {
+    await persistPartial(
+      buildGeneralSettingsPayload(draft),
+      'تم حفظ إعدادات المتجر والشعار والسياسات وتطبيقها فوراً على المتجر.'
+    );
+  };
+
+  const handleUploadAsset = async (field: 'logoUrl' | 'faviconUrl', file: File) => {
+    setUploadingField(field);
+    setNotice(null);
+    try {
+      const url = await uploadImageToServer(file);
+      const nextDraft = { ...draft, [field]: url };
+      setDraft(nextDraft);
+      await persistPartial(
+        { [field]: url },
+        field === 'logoUrl'
+          ? 'تم رفع شعار المتجر وحفظه فوراً في المتجر!'
+          : 'تم رفع أيقونة المتصفح وحفظها بنجاح!'
+      );
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'تعذر رفع الصورة.',
+      });
+    } finally {
+      setUploadingField(null);
     }
   };
 
@@ -46,7 +109,7 @@ export function TabStoreSettings({
           type="button"
           disabled={saving}
           onClick={handleSave}
-          className="inline-flex items-center gap-2 bg-[#1E1C1A] px-5 py-2 text-xs font-semibold text-white"
+          className="inline-flex items-center gap-2 bg-[#1E1C1A] px-5 py-2 text-xs font-semibold text-white disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
           {saving ? 'جاري الحفظ...' : 'حفظ جميع الإعدادات'}
@@ -54,13 +117,19 @@ export function TabStoreSettings({
       </div>
 
       {notice && (
-        <div className="border border-[#D8C29E] bg-[#F4EBD9] px-4 py-2.5 text-xs font-semibold">
-          {notice}
+        <div
+          className={`border px-4 py-2.5 text-xs font-semibold ${
+            notice.type === 'err'
+              ? 'border-red-300 bg-red-50 text-red-700'
+              : 'border-[#D8C29E] bg-[#F4EBD9] text-[#1E1C1A]'
+          }`}
+        >
+          {notice.text}
         </div>
       )}
 
       {/* Brand, Logo & Favicon */}
-      <div className="grid grid-cols-1 gap-4 border border-[#E5DDD0] bg-white p-5 text-xs sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 border border-[#E5DDD0] bg-white p-5 text-xs sm:grid-cols-2">
         <div>
           <label className="mb-1 block font-semibold">اسم المتجر</label>
           <input
@@ -79,61 +148,105 @@ export function TabStoreSettings({
             className="w-full border border-[#E5DDD0] px-3 py-2"
           />
         </div>
-        <div>
-          <label className="mb-1 block font-semibold">رابط/رفع شعار المتجر (Logo PNG)</label>
+
+        {/* Logo URL + Upload + Preview */}
+        <div className="space-y-2">
+          <label className="block font-semibold">رابط / رفع شعار المتجر (Logo PNG / SVG / WEBP)</label>
           <div className="flex gap-2">
             <input
               type="text"
               dir="ltr"
+              placeholder="https://... أو ارفعي صورة"
               value={draft.logoUrl}
               onChange={(e) => setDraft({ ...draft, logoUrl: e.target.value })}
               className="flex-1 border border-[#E5DDD0] px-3 py-2 text-left"
             />
-            <label className="inline-flex cursor-pointer items-center gap-1 border border-[#E5DDD0] bg-[#FAF6EE] px-3 py-2 font-semibold">
+            <label className="inline-flex cursor-pointer items-center gap-1 border border-[#E5DDD0] bg-[#FAF6EE] px-3 py-2 font-semibold hover:bg-[#F3ECE0]">
               <Upload className="h-3.5 w-3.5" />
-              رفع Logo
+              <span>{uploadingField === 'logoUrl' ? 'جاري الرفع...' : 'رفع Logo'}</span>
               <input
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml,image/avif"
                 className="hidden"
-                onChange={async (e) => {
+                onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) {
-                    const url = await uploadImageToServer(f);
-                    setDraft({ ...draft, logoUrl: url });
-                  }
+                  e.target.value = '';
+                  if (f) void handleUploadAsset('logoUrl', f);
                 }}
               />
             </label>
           </div>
+          {draft.logoUrl && (
+            <div className="flex items-center justify-between border border-[#EFEAE0] bg-[#FAF8F4] px-3 py-2">
+              <img
+                src={draft.logoUrl}
+                alt="معاينة الشعار"
+                referrerPolicy="no-referrer"
+                className="h-9 max-w-[160px] object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft({ ...draft, logoUrl: '' });
+                  void persistPartial({ logoUrl: '' }, 'تمت إزالة الشعار والعودة للاسم النصي.');
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-700 hover:underline"
+              >
+                <Trash2 className="h-3 w-3" />
+                إزالة الشعار
+              </button>
+            </div>
+          )}
         </div>
-        <div>
-          <label className="mb-1 block font-semibold">أيقونة المتصفح (Favicon)</label>
+
+        {/* Favicon URL + Upload + Preview */}
+        <div className="space-y-2">
+          <label className="block font-semibold">أيقونة المتصفح (Favicon)</label>
           <div className="flex gap-2">
             <input
               type="text"
               dir="ltr"
+              placeholder="https://... أو ارفعي أيقونة"
               value={draft.faviconUrl}
               onChange={(e) => setDraft({ ...draft, faviconUrl: e.target.value })}
               className="flex-1 border border-[#E5DDD0] px-3 py-2 text-left"
             />
-            <label className="inline-flex cursor-pointer items-center gap-1 border border-[#E5DDD0] bg-[#FAF6EE] px-3 py-2 font-semibold">
+            <label className="inline-flex cursor-pointer items-center gap-1 border border-[#E5DDD0] bg-[#FAF6EE] px-3 py-2 font-semibold hover:bg-[#F3ECE0]">
               <Upload className="h-3.5 w-3.5" />
-              رفع Favicon
+              <span>{uploadingField === 'faviconUrl' ? 'جاري الرفع...' : 'رفع Favicon'}</span>
               <input
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon"
                 className="hidden"
-                onChange={async (e) => {
+                onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) {
-                    const url = await uploadImageToServer(f);
-                    setDraft({ ...draft, faviconUrl: url });
-                  }
+                  e.target.value = '';
+                  if (f) void handleUploadAsset('faviconUrl', f);
                 }}
               />
             </label>
           </div>
+          {draft.faviconUrl && (
+            <div className="flex items-center justify-between border border-[#EFEAE0] bg-[#FAF8F4] px-3 py-2">
+              <img
+                src={draft.faviconUrl}
+                alt="معاينة الأيقونة"
+                referrerPolicy="no-referrer"
+                className="h-7 w-7 object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft({ ...draft, faviconUrl: '' });
+                  void persistPartial({ faviconUrl: '' }, 'تمت إزالة أيقونة المتصفح.');
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-700 hover:underline"
+              >
+                <Trash2 className="h-3 w-3" />
+                إزالة
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

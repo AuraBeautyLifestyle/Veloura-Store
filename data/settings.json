@@ -150,6 +150,53 @@
       ]
     },
     {
+      "id": "sec-offers-exclusive",
+      "type": "offers",
+      "visible": true,
+      "title": "عروض وباقات VELOURA الحصرية",
+      "subtitle": "تخفيضات محدودة · شحن مجاني 100% لجميع المدن",
+      "body": "استفيدي من باقاتنا المختارة بأسعار تفضيلية وتوفير فوري مع الدفع عند الاستلام.",
+      "backgroundTone": "white",
+      "items": [
+        {
+          "id": "offer-glow-kit",
+          "title": "باقة الإشراقة المغربية المتكاملة (4 قطع)",
+          "subtitle": "العرض الأكثر طلباً · شحن مجاني",
+          "badge": "خصم 25%",
+          "description": "روتين يومي متكامل: غسول الورد + سيروم الأركان + كريم أورا + واقي الشمس SPF50+ في باقة واحدة فاخرة.",
+          "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+          "productId": "prod-glow-kit",
+          "offerPrice": 549,
+          "originalPrice": 730,
+          "ctaLabel": "عرض تفاصيل العرض"
+        },
+        {
+          "id": "offer-argan-serum",
+          "title": "عرض سيروم الأركان وزهر النارنج الذهبي",
+          "subtitle": "تخفيض خاص · الكمية محدودة",
+          "badge": "وفّري 61 DH",
+          "description": "تركيبة مركزة بفيتامين C وزيت الأركان البكر لتوحيد اللون وإشراقة فورية تدوم طوال اليوم.",
+          "image": "/src/assets/images/product_argan_serum_1796160199887.jpg",
+          "productId": "prod-argan-serum",
+          "offerPrice": 229,
+          "originalPrice": 290,
+          "ctaLabel": "عرض تفاصيل العرض"
+        },
+        {
+          "id": "offer-spf-fluid",
+          "title": "عرض الحماية اليومية SPF 50+ الخفي",
+          "subtitle": "مثالي للشمس · بدون أثر أبيض",
+          "badge": "توفير 21%",
+          "description": "حماية عالية واسعة الطيف مع النياسيناميد ومضادات الأكسدة، خفيف تماماً تحت المكياج.",
+          "image": "/src/assets/images/product_spf_fluid_1796160201964.jpg",
+          "productId": "prod-spf-fluid",
+          "offerPrice": 165,
+          "originalPrice": 210,
+          "ctaLabel": "عرض تفاصيل العرض"
+        }
+      ]
+    },
+    {
       "id": "sec-spotlight-3",
       "type": "product_spotlight",
       "visible": true,
@@ -159,6 +206,32 @@
       "productId": "prod-argan-serum",
       "ctaLabel": "اقتني الإكسير الآن",
       "backgroundTone": "champagne"
+    },
+    {
+      "id": "sec-trending-5",
+      "type": "trending_bento",
+      "visible": true,
+      "title": "منتجات جديدة والأكثر رواجاً",
+      "subtitle": "الأكثر اختياراً",
+      "backgroundTone": "white"
+    },
+    {
+      "id": "sec-ticker-6",
+      "type": "announcement",
+      "visible": true,
+      "title": "شحن مجاني 100% لجميع الطلبات · الدفع عند الاستلام · VELOURA · شحن مجاني لجميع المدن",
+      "subtitle": "",
+      "body": "",
+      "backgroundTone": "sand"
+    },
+    {
+      "id": "sec-studio-7",
+      "type": "grid",
+      "visible": true,
+      "title": "منتجات VELOURA المختارة",
+      "subtitle": "الأكثر طلباً",
+      "category": "الكل",
+      "backgroundTone": "white"
     },
     {
       "id": "sec-testimonials-4",
@@ -195,6 +268,106 @@
           "image": "/src/assets/images/product_hair_elixir_1796160201977.jpg",
           "rating": 5
         }
+      ]
+    },
+    {
+      "id": "sec-collections-9",
+      "type": "care_collections",
+      "visible": true,
+      "title": "مجموعات العناية",
+      "subtitle": "VELOURA",
+      "body": "روتين متكامل لبشرة ناعمة ومشرقة مستوحى من أسرار الجمال المغربي الأصيل.",
+      "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "ctaLabel": "عرض الكل",
+      "ctaUrl": "#catalog",
+      "backgroundTone": "white"
+    },
+    {
+      "id": "sec-quickbuy-10",
+      "type": "quick_buy",
+      "visible": true,
+      "title": "المنتج الأيقوني للشراء السريع",
+      "subtitle": "الأكثر مبيعاً",
+      "productId": "prod-argan-serum",
+      "ctaLabel": "اشتري الآن — شحن مجاني 100%",
+      "backgroundTone": "champagne"
+    },
+    {
+      "id": "sec-brands-11",
+      "type": "brands_bar",
+      "visible": true,
+      "title": "شركاء الجمال النقي",
+      "backgroundTone": "white",
+      "items": [
+        { "id": "br-1", "title": "VELOURA" },
+        { "id": "br-2", "title": "Argan Pur" },
+        { "id": "br-3", "title": "BOTANICA" },
+        { "id": "br-4", "title": "Pure Rose" },
+        { "id": "br-5", "title": "ATLAS LAB" },
+        { "id": "br-6", "title": "100% Clean" }
+      ]
+    },
+    {
+      "id": "sec-catalog-12",
+      "type": "catalog",
+      "visible": true,
+      "title": "التشكيلة الكاملة للعناية المغربية",
+      "subtitle": "متجر VELOURA",
+      "backgroundTone": "white"
+    },
+    {
+      "id": "sec-journal-13",
+      "type": "journal",
+      "visible": true,
+      "title": "دليل VELOURA للعناية اليومية",
+      "subtitle": "مجلة الجمال",
+      "backgroundTone": "white",
+      "items": [
+        {
+          "id": "art-1",
+          "tag": "14 ماي 2026",
+          "subtitle": "روتين صباحي · إشراقة البشرة",
+          "title": "كيف تضاعفين فعالية سيروم الأركان في 3 خطوات",
+          "description": "استعملي السيروم على بشرة رطبة بعد غسول الورد مباشرة لحبس الرطوبة ومنح وجهك نضارة طبيعية تدوم طوال اليوم.",
+          "image": "/src/assets/images/product_argan_serum_1796160199887.jpg",
+          "ctaLabel": "اقرئي المزيد",
+          "ctaUrl": "/page/morning-routine"
+        },
+        {
+          "id": "art-2",
+          "tag": "09 ماي 2026",
+          "subtitle": "مكونات نقية · خالٍ من السلفات",
+          "title": "صابون وغسول طبيعي لطيف على البشرة الحساسة",
+          "description": "الزيوت المعصورة على البارد وماء ورد قلعة مكونة تحافظ على الحاجز الطبيعي للبشرة وتمنحها نعومة فائقة.",
+          "image": "/src/assets/images/product_rose_cleanser_1796160201649.jpg",
+          "ctaLabel": "اقرئي المزيد",
+          "ctaUrl": "/about"
+        },
+        {
+          "id": "art-3",
+          "tag": "02 ماي 2026",
+          "subtitle": "ترطيب عميق · لجميع أنواع البشرة",
+          "title": "كريم عضوي ناعم لتجديد حيوية الوجه واليدين",
+          "description": "تركيبة مخملية سريعة الامتصاص تمنحك ملمساً حريرياً مع شحن مجاني 100% لجميع مدن المملكة.",
+          "image": "/src/assets/images/product_hydra_cream_1796160202377.jpg",
+          "ctaLabel": "اقرئي المزيد",
+          "ctaUrl": "/shipping"
+        }
+      ]
+    },
+    {
+      "id": "sec-instagram-14",
+      "type": "instagram_strip",
+      "visible": true,
+      "title": "شاركينا إطلالتك على إنستغرام",
+      "subtitle": "@VELOURA.MAROC",
+      "body": "تألقي بروتينك اليومي مع منتجات VELOURA واستمتعي بشحن مجاني لكل طلباتك.",
+      "backgroundTone": "white",
+      "items": [
+        { "id": "ig-1", "title": "إطلالة 1", "image": "/src/assets/images/product_argan_serum_1796160199887.jpg" },
+        { "id": "ig-2", "title": "إطلالة 2", "image": "/src/assets/images/product_rose_cleanser_1796160201649.jpg" },
+        { "id": "ig-3", "title": "إطلالة 3", "image": "/src/assets/images/product_hydra_cream_1796160202377.jpg" },
+        { "id": "ig-4", "title": "إطلالة 4", "image": "/src/assets/images/product_hair_elixir_1796160201977.jpg" }
       ]
     }
   ],
@@ -247,6 +420,53 @@
       ]
     },
     {
+      "id": "sec-offers-exclusive",
+      "type": "offers",
+      "visible": true,
+      "title": "عروض وباقات VELOURA الحصرية",
+      "subtitle": "تخفيضات محدودة · شحن مجاني 100% لجميع المدن",
+      "body": "استفيدي من باقاتنا المختارة بأسعار تفضيلية وتوفير فوري مع الدفع عند الاستلام.",
+      "backgroundTone": "white",
+      "items": [
+        {
+          "id": "offer-glow-kit",
+          "title": "باقة الإشراقة المغربية المتكاملة (4 قطع)",
+          "subtitle": "العرض الأكثر طلباً · شحن مجاني",
+          "badge": "خصم 25%",
+          "description": "روتين يومي متكامل: غسول الورد + سيروم الأركان + كريم أورا + واقي الشمس SPF50+ في باقة واحدة فاخرة.",
+          "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+          "productId": "prod-glow-kit",
+          "offerPrice": 549,
+          "originalPrice": 730,
+          "ctaLabel": "عرض تفاصيل العرض"
+        },
+        {
+          "id": "offer-argan-serum",
+          "title": "عرض سيروم الأركان وزهر النارنج الذهبي",
+          "subtitle": "تخفيض خاص · الكمية محدودة",
+          "badge": "وفّري 61 DH",
+          "description": "تركيبة مركزة بفيتامين C وزيت الأركان البكر لتوحيد اللون وإشراقة فورية تدوم طوال اليوم.",
+          "image": "/src/assets/images/product_argan_serum_1796160199887.jpg",
+          "productId": "prod-argan-serum",
+          "offerPrice": 229,
+          "originalPrice": 290,
+          "ctaLabel": "عرض تفاصيل العرض"
+        },
+        {
+          "id": "offer-spf-fluid",
+          "title": "عرض الحماية اليومية SPF 50+ الخفي",
+          "subtitle": "مثالي للشمس · بدون أثر أبيض",
+          "badge": "توفير 21%",
+          "description": "حماية عالية واسعة الطيف مع النياسيناميد ومضادات الأكسدة، خفيف تماماً تحت المكياج.",
+          "image": "/src/assets/images/product_spf_fluid_1796160201964.jpg",
+          "productId": "prod-spf-fluid",
+          "offerPrice": 165,
+          "originalPrice": 210,
+          "ctaLabel": "عرض تفاصيل العرض"
+        }
+      ]
+    },
+    {
       "id": "sec-spotlight-3",
       "type": "product_spotlight",
       "visible": true,
@@ -256,6 +476,32 @@
       "productId": "prod-argan-serum",
       "ctaLabel": "اقتني الإكسير الآن",
       "backgroundTone": "champagne"
+    },
+    {
+      "id": "sec-trending-5",
+      "type": "trending_bento",
+      "visible": true,
+      "title": "منتجات جديدة والأكثر رواجاً",
+      "subtitle": "الأكثر اختياراً",
+      "backgroundTone": "white"
+    },
+    {
+      "id": "sec-ticker-6",
+      "type": "announcement",
+      "visible": true,
+      "title": "شحن مجاني 100% لجميع الطلبات · الدفع عند الاستلام · VELOURA · شحن مجاني لجميع المدن",
+      "subtitle": "",
+      "body": "",
+      "backgroundTone": "sand"
+    },
+    {
+      "id": "sec-studio-7",
+      "type": "grid",
+      "visible": true,
+      "title": "منتجات VELOURA المختارة",
+      "subtitle": "الأكثر طلباً",
+      "category": "الكل",
+      "backgroundTone": "white"
     },
     {
       "id": "sec-testimonials-4",
@@ -293,7 +539,107 @@
           "rating": 5
         }
       ]
+    },
+    {
+      "id": "sec-collections-9",
+      "type": "care_collections",
+      "visible": true,
+      "title": "مجموعات العناية",
+      "subtitle": "VELOURA",
+      "body": "روتين متكامل لبشرة ناعمة ومشرقة مستوحى من أسرار الجمال المغربي الأصيل.",
+      "image": "/src/assets/images/hero_lilac_collection_1796160200120.jpg",
+      "ctaLabel": "عرض الكل",
+      "ctaUrl": "#catalog",
+      "backgroundTone": "white"
+    },
+    {
+      "id": "sec-quickbuy-10",
+      "type": "quick_buy",
+      "visible": true,
+      "title": "المنتج الأيقوني للشراء السريع",
+      "subtitle": "الأكثر مبيعاً",
+      "productId": "prod-argan-serum",
+      "ctaLabel": "اشتري الآن — شحن مجاني 100%",
+      "backgroundTone": "champagne"
+    },
+    {
+      "id": "sec-brands-11",
+      "type": "brands_bar",
+      "visible": true,
+      "title": "شركاء الجمال النقي",
+      "backgroundTone": "white",
+      "items": [
+        { "id": "br-1", "title": "VELOURA" },
+        { "id": "br-2", "title": "Argan Pur" },
+        { "id": "br-3", "title": "BOTANICA" },
+        { "id": "br-4", "title": "Pure Rose" },
+        { "id": "br-5", "title": "ATLAS LAB" },
+        { "id": "br-6", "title": "100% Clean" }
+      ]
+    },
+    {
+      "id": "sec-catalog-12",
+      "type": "catalog",
+      "visible": true,
+      "title": "التشكيلة الكاملة للعناية المغربية",
+      "subtitle": "متجر VELOURA",
+      "backgroundTone": "white"
+    },
+    {
+      "id": "sec-journal-13",
+      "type": "journal",
+      "visible": true,
+      "title": "دليل VELOURA للعناية اليومية",
+      "subtitle": "مجلة الجمال",
+      "backgroundTone": "white",
+      "items": [
+        {
+          "id": "art-1",
+          "tag": "14 ماي 2026",
+          "subtitle": "روتين صباحي · إشراقة البشرة",
+          "title": "كيف تضاعفين فعالية سيروم الأركان في 3 خطوات",
+          "description": "استعملي السيروم على بشرة رطبة بعد غسول الورد مباشرة لحبس الرطوبة ومنح وجهك نضارة طبيعية تدوم طوال اليوم.",
+          "image": "/src/assets/images/product_argan_serum_1796160199887.jpg",
+          "ctaLabel": "اقرئي المزيد",
+          "ctaUrl": "/page/morning-routine"
+        },
+        {
+          "id": "art-2",
+          "tag": "09 ماي 2026",
+          "subtitle": "مكونات نقية · خالٍ من السلفات",
+          "title": "صابون وغسول طبيعي لطيف على البشرة الحساسة",
+          "description": "الزيوت المعصورة على البارد وماء ورد قلعة مكونة تحافظ على الحاجز الطبيعي للبشرة وتمنحها نعومة فائقة.",
+          "image": "/src/assets/images/product_rose_cleanser_1796160201649.jpg",
+          "ctaLabel": "اقرئي المزيد",
+          "ctaUrl": "/about"
+        },
+        {
+          "id": "art-3",
+          "tag": "02 ماي 2026",
+          "subtitle": "ترطيب عميق · لجميع أنواع البشرة",
+          "title": "كريم عضوي ناعم لتجديد حيوية الوجه واليدين",
+          "description": "تركيبة مخملية سريعة الامتصاص تمنحك ملمساً حريرياً مع شحن مجاني 100% لجميع مدن المملكة.",
+          "image": "/src/assets/images/product_hydra_cream_1796160202377.jpg",
+          "ctaLabel": "اقرئي المزيد",
+          "ctaUrl": "/shipping"
+        }
+      ]
+    },
+    {
+      "id": "sec-instagram-14",
+      "type": "instagram_strip",
+      "visible": true,
+      "title": "شاركينا إطلالتك على إنستغرام",
+      "subtitle": "@VELOURA.MAROC",
+      "body": "تألقي بروتينك اليومي مع منتجات VELOURA واستمتعي بشحن مجاني لكل طلباتك.",
+      "backgroundTone": "white",
+      "items": [
+        { "id": "ig-1", "title": "إطلالة 1", "image": "/src/assets/images/product_argan_serum_1796160199887.jpg" },
+        { "id": "ig-2", "title": "إطلالة 2", "image": "/src/assets/images/product_rose_cleanser_1796160201649.jpg" },
+        { "id": "ig-3", "title": "إطلالة 3", "image": "/src/assets/images/product_hydra_cream_1796160202377.jpg" },
+        { "id": "ig-4", "title": "إطلالة 4", "image": "/src/assets/images/product_hair_elixir_1796160201977.jpg" }
+      ]
     }
   ],
-  "updatedAt": "2026-12-01T22:00:00.000Z"
+  "updatedAt": "2026-12-02T06:05:00.000Z"
 }
